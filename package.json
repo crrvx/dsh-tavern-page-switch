@@ -1,6 +1,6 @@
 {
   "name": "dsh-tavern-page-switch",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Left sidebar page switch for DeepSeek Harness: Tavern page vs native host sidebar.",
@@ -12,11 +12,14 @@
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
-    "./client": "./lib/client.js"
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg"
   },
   "files": [
     "lib",
     "cordis.patch.yml",
+    "docs",
+    "icon.svg",
     "README.md",
     "README.en.md",
     "LICENSE"
