@@ -35,7 +35,6 @@ function createTavernPageSwitchRailFooter(options) {
   function applySnapshot(element, snapshot) {
     element.setAttribute("data-dsh-tavern-page-switch", snapshot.mode);
     element.setAttribute("aria-label", snapshot.label);
-    element.title = snapshot.label;
   }
 
   function toggle() {

@@ -71,11 +71,13 @@ test("wide button shows the current page and toggles both ways", async () => {
   assert.equal(nativeTree.props["data-dsh-tavern-page-switch"], "native");
   const nativeChildren = childrenOf(nativeTree);
   assert.equal(nativeChildren[1].props.children, "原生");
-  assert.match(nativeTree.props.title, /原生/);
+  assert.match(nativeTree.props["aria-label"], /原生/);
+  assert.equal(nativeTree.props.title, undefined, "the native title tooltip must be gone");
 
   nativeTree.props.onClick();
   assert.equal(store.getMode(), "tavern");
-  assert.match(Button({ wide: true }).props.title, /当前“酒馆”，点击切换到“原生”/);
+  assert.match(Button({ wide: true }).props["aria-label"], /当前“酒馆”，点击切换到“原生”/);
+  assert.equal(Button({ wide: true }).props.title, undefined);
 });
 
 test("narrow button collapses to the arrow glyph only", async () => {

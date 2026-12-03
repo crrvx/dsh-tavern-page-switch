@@ -79,7 +79,6 @@ function createTavernPageSwitchButton(service, options) {
     return h("button", {
       type: "button",
       className: "dsh-tavern-page-switch-button dsh-tavern-page-switch-footer",
-      title: snapshot.label,
       "aria-label": snapshot.label,
       "data-dsh-tavern-page-switch": snapshot.mode,
       "data-dsh-tavern-page-switch-surface": "footer",

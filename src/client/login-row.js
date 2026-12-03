@@ -63,7 +63,6 @@ function createTavernPageSwitchLoginRow(options) {
   function applySnapshot(element, snapshot) {
     element.setAttribute("data-dsh-tavern-page-switch", snapshot.mode);
     element.setAttribute("aria-label", snapshot.label);
-    element.title = snapshot.label;
     setTavernPageSwitchText(labelNode, snapshot.wideLabel);
     setTavernPageSwitchText(valueNode, snapshot.pageLabel);
   }

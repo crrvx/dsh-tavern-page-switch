@@ -40,7 +40,8 @@ test("wide trigger row gets one switch at the row end and toggles both ways", as
   assert.equal(service.getMode(), "native");
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
   assert.equal(button.children[1].textContent, "原生");
-  assert.match(button.title, /原生/);
+  assert.match(button.getAttribute("aria-label"), /原生/);
+  assert.equal(button.getAttribute("title"), null, "no native title tooltip");
 
   button.click();
   assert.equal(service.getMode(), "tavern");

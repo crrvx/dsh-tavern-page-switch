@@ -54,7 +54,8 @@ test("collapsed footer appends one switch after the account and toggles both way
   button.click();
   assert.equal(service.getMode(), "native");
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
-  assert.match(button.title, /原生/);
+  assert.match(button.getAttribute("aria-label"), /原生/);
+  assert.equal(button.getAttribute("title"), null, "no native title tooltip");
 
   button.click();
   assert.equal(service.getMode(), "tavern");
