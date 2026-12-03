@@ -7,7 +7,7 @@
 <p align="center"><strong>Switches only the left sidebar page; conversation, composer and right panels stay as they are</strong></p>
 
 <p align="center">
-  <a href="https://github.com/crrvx/dsh-tavern-page-switch"><img src="https://img.shields.io/badge/version-v0.3.0-8AB4FF?labelColor=1B1C20" alt="version v0.3.0"></a>
+  <a href="https://github.com/crrvx/dsh-tavern-page-switch"><img src="https://img.shields.io/badge/version-v0.3.1-8AB4FF?labelColor=1B1C20" alt="version v0.3.1"></a>
   <img src="https://img.shields.io/badge/platform-DSH%20Web-2F2A22?labelColor=1B1C20" alt="platform DSH Web">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F0F1F5?labelColor=1B1C20" alt="license AGPL-3.0"></a>
 </p>

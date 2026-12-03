@@ -7,7 +7,7 @@
 <p align="center"><strong>只换左栏页面，对话、输入框和右侧面板保持原样</strong></p>
 
 <p align="center">
-  <a href="https://github.com/crrvx/dsh-tavern-page-switch"><img src="https://img.shields.io/badge/version-v0.3.0-8AB4FF?labelColor=1B1C20" alt="版本 v0.3.0"></a>
+  <a href="https://github.com/crrvx/dsh-tavern-page-switch"><img src="https://img.shields.io/badge/version-v0.3.1-8AB4FF?labelColor=1B1C20" alt="版本 v0.3.1"></a>
   <img src="https://img.shields.io/badge/platform-DSH%20Web-2F2A22?labelColor=1B1C20" alt="平台 DSH Web">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F0F1F5?labelColor=1B1C20" alt="许可证 AGPL-3.0"></a>
 </p>
