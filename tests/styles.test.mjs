@@ -85,3 +85,17 @@ test("footer structural overrides are gone and no other footer child is restyled
   assert.ok(!source.includes('only-child'), "must not require the switch to be the sole footer child");
   assert.ok(!source.includes('[data-slot="sidebar.footer.action"] > *'), "must not restyle every footer child");
 });
+
+test("hint tooltip floats above the button and stays out of the pointer path", async () => {
+  const source = await readSource("styles.js");
+  const context = (await import("node:vm")).createContext({});
+  (await import("node:vm")).runInContext(source, context);
+  const css = context.TAVERN_PAGE_SWITCH_STYLES;
+  assert.match(css, /\.dsh-tavern-page-switch-hint \{\n  position: fixed;/);
+  assert.match(css, /z-index: 2147483000;/);
+  assert.match(css, /pointer-events: none;/);
+  assert.match(css, /transform: translate\(-50%, calc\(-100% \+ 6px\)\);/);
+  assert.match(css, /\.dsh-tavern-page-switch-hint\[data-visible="true"\] \{\n  opacity: 1;\n  visibility: visible;\n  transform: translate\(-50%, -100%\);/);
+  assert.match(css, /\[data-placement="below"\] \{\n  transform: translate\(-50%, -6px\);/);
+});
+

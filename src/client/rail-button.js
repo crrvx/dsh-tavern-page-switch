@@ -18,6 +18,7 @@ function createTavernPageSwitchRailFooter(options) {
   var resizeObserver = null;
   var observedArea = null;
   var resizeListener = null;
+  var hint = null;
 
   function readSnapshot() {
     return readTavernPageSwitchSnapshot(service);
@@ -44,6 +45,14 @@ function createTavernPageSwitchRailFooter(options) {
     sync();
   }
 
+  function handleContextMenu(event) {
+    if (typeof options.onToggleCollapse !== "function") return;
+    if (event && typeof event.preventDefault === "function") event.preventDefault();
+    if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+    if (hint && typeof hint.hide === "function") hint.hide();
+    options.onToggleCollapse();
+  }
+
   function createButton() {
     var element = doc.createElement("button");
     element.type = "button";
@@ -55,10 +64,18 @@ function createTavernPageSwitchRailFooter(options) {
     valueNode.textContent = "⇄";
     element.appendChild(valueNode);
     element.addEventListener("click", toggle);
+    element.addEventListener("contextmenu", handleContextMenu);
+    hint = attachTavernPageSwitchHint(element, {
+      document: doc,
+      window: win,
+      text: readTavernPageSwitchHintText(true)
+    });
     return element;
   }
 
   function removeButton() {
+    if (hint && typeof hint.dispose === "function") hint.dispose();
+    hint = null;
     if (button && button.parentNode) button.parentNode.removeChild(button);
     button = null;
     valueNode = null;

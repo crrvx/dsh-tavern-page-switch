@@ -1,10 +1,26 @@
-# dsh-tavern-page-switch
+<p align="center">
+  <img src="icon.svg" width="96" alt="dsh-tavern-page-switch 图标：左侧栏与双向箭头表示切换页面">
+</p>
+
+<h1 align="center">dsh-tavern-page-switch</h1>
+
+<p align="center"><strong>只换左栏页面，对话、输入框和右侧面板保持原样</strong></p>
+
+<p align="center">
+  <a href="https://github.com/crrvx/dsh-tavern-page-switch"><img src="https://img.shields.io/badge/version-v0.3.0-8AB4FF?labelColor=1B1C20" alt="版本 v0.3.0"></a>
+  <img src="https://img.shields.io/badge/platform-DSH%20Web-2F2A22?labelColor=1B1C20" alt="平台 DSH Web">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F0F1F5?labelColor=1B1C20" alt="许可证 AGPL-3.0"></a>
+</p>
+
+<p align="center">
+  <img src="docs/preview.svg" width="640" alt="左栏账号行按钮把 Tavern 页面换成宿主原生侧栏：左击切换样式，右击折叠或展开，悬浮查看提示">
+</p>
 
 中文 | [English](./README.en.md)
 
-把 Tavern 左栏切换为 DeepSeek Harness 原生侧栏，再切回。纯客户端插件：不改 Tavern、不打补丁、不重建。
+一个把 Tavern 左栏换成 DeepSeek Harness 原生侧栏、再换回来的客户端插件。不改 Tavern、不打补丁、不重建。
 
-## 1. 为什么、行为与限制
+## 为什么、行为与限制
 
 ### 为什么
 
@@ -19,6 +35,8 @@ Tavern 占用了 DSH 的原生左栏。很多人会在 Tavern 上再加装其他
 - **酒馆模式**（默认）：Tavern 左栏、品牌和外壳保持原样，与未安装插件一致。
 - **原生模式**：显示宿主 WorkspaceBrowser；有宿主品牌时替换 Tavern 品牌；插件 CSS 覆盖 Tavern 隐藏宿主控件的规则。
 - **账号行按钮**：宽栏时与账号同排、靠右显示 `左栏 原生` 或 `左栏 酒馆`，文字对应当前左栏；点击切到另一种。折叠栏移到左栏最底部，账号行缺失时退回 footer，窄栏只显示 `⇄`。
+- **右击折叠/展开**：右击按钮调用宿主布局服务折叠或展开左栏，不改变当前样式；布局服务不可用时不响应，只打印一次警告。
+- **悬浮/上滑提示**：鼠标悬浮或键盘聚焦时显示 `左击切换样式 · 右击折叠左栏`（左栏已折叠时提示`右击展开左栏`）；触摸设备在按钮上向上滑动也会显示约 2.5 秒。
 - **安全降级**：任一页面、账号行或槽位结构缺失时退回 footer；再缺失就隐藏按钮，Tavern 不受影响。
 - **持久化**：键 `dsh-tavern-sidebar-style`，值 `tavern` / `native`；storage 事件同步多标签。
 
@@ -29,9 +47,9 @@ Tavern 占用了 DSH 的原生左栏。很多人会在 Tavern 上再加装其他
 
 ### 限制
 
-只切换左栏，对话与右侧面板继续运行。识别依赖宿主声明 `sidebar.workspaces.directoryFlow`、Tavern 声明 `tavern.sidebar.chrome`。账号行按钮依赖宿主 `settings.launcher` 槽与账号按钮的 `data-collapsed` 标记；折叠栏的底部定位还依赖 footer 槽。结构变化时按钮退回 footer。只有官方 DSH 构建才替换宿主品牌。从原生切回不会强制展开左栏。
+只切换左栏，对话与右侧面板继续运行。识别依赖宿主声明 `sidebar.workspaces.directoryFlow`、Tavern 声明 `tavern.sidebar.chrome`。账号行按钮依赖宿主 `settings.launcher` 槽与账号按钮的 `data-collapsed` 标记；折叠栏的底部定位还依赖 footer 槽。结构变化时按钮退回 footer。右击折叠依赖宿主的布局服务 `layout.toggleSidebar`；触摸设备没有右击，折叠请用宿主自带的折叠控件。只有官方 DSH 构建才替换宿主品牌。从原生切回不会强制展开左栏。
 
-## 2. 安装
+## 安装
 
 ### 插件市场（推荐）
 
@@ -64,7 +82,7 @@ pnpm install
 
 保留原有 bundles，只追加本插件。仅刷新页面不会加载新 link 的 bundle。
 
-## 3. 依赖、开发与服务契约
+## 依赖、开发与服务契约
 
 ### 依赖
 
@@ -77,10 +95,10 @@ pnpm install
 ```sh
 node build.mjs          # 重建 lib/client.js
 node build.mjs --check  # 过期则失败
-node --test tests/      # 40 个测试
+node --test tests/      # 49 个测试
 ```
 
-`lib/client.js` 是生成文件。源码在 `src/client/`（`core`、`shadow`、`switch-button`、`login-row`、`rail-button`、`styles`、`main`）；`build.mjs` 负责包装为 DSH 模块。
+`lib/client.js` 是生成文件。源码在 `src/client/`（`core`、`shadow`、`hint`、`switch-button`、`login-row`、`rail-button`、`styles`、`main`）；`build.mjs` 负责包装为 DSH 模块。
 
 ### 服务契约
 
@@ -93,10 +111,10 @@ service.getSnapshot();   // 冻结的 { mode, available }
 service.subscribe(fn);   // 返回取消订阅函数
 ```
 
-## 4. 其他
+## 其他
 
 **0.1.x 不可用**：它依赖给 Tavern 打接缝补丁。0.2.x 不需要；如果装过旧补丁，用备份恢复那 4 个 Tavern 文件，或重装 Tavern。
 
-**验证**：插件测试 40/40 通过；headless Chrome 组件验收覆盖宽栏账号行同排、折叠栏底部定位和无账号行降级。
+**验证**：插件测试 49/49 通过（含右击折叠与悬浮/上滑提示）；headless Chrome 组件验收覆盖宽栏账号行同排、折叠栏底部定位、无账号行降级与提示气泡定位。
 
 **许可**：`AGPL-3.0-or-later`，全文见 [LICENSE](LICENSE)。源码：https://github.com/crrvx/dsh-tavern-page-switch。若把修改版作为网络服务运行，请保留 Corresponding Source（AGPL §13）。0.2.0 及更早为 MIT，0.2.1 起为 AGPL。

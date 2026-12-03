@@ -321,6 +321,9 @@ export async function loadClientContext(options) {
   const doc = options.doc || makeDocument();
   const context = vm.createContext({ window: win, document: doc, console });
   vm.runInContext(await readSource("core.js"), context);
+  if (options.hint || options.button || options.loginRow || options.railFooter) {
+    vm.runInContext(await readSource("hint.js"), context);
+  }
   if (options.button || options.loginRow || options.railFooter) {
     vm.runInContext(await readSource("switch-button.js"), context);
   }

@@ -18,7 +18,8 @@ function readTavernPageSwitchSnapshot(service) {
   };
 }
 
-function createTavernPageSwitchButton(service) {
+function createTavernPageSwitchButton(service, options) {
+  options = options || {};
   function readSnapshot() {
     return service.getSnapshot();
   }
@@ -42,6 +43,39 @@ function createTavernPageSwitchButton(service) {
     var snapshot = readTavernPageSwitchSnapshot(service);
     if (!snapshot.available) return null;
     var wide = Boolean(props && props.wide);
+    var hintText = readTavernPageSwitchHintText(!wide);
+    var touchStart = null;
+
+    function showHint(event) {
+      var button = event && event.currentTarget;
+      if (!button) return;
+      showTavernPageSwitchHint(button, hintText);
+    }
+
+    function hideHint() {
+      hideTavernPageSwitchHint();
+    }
+
+    function onTouchStart(event) {
+      touchStart = readTavernPageSwitchTouch(event, false);
+    }
+
+    function onTouchEnd(event) {
+      var start = touchStart;
+      touchStart = null;
+      var end = readTavernPageSwitchTouch(event, true);
+      if (!isTavernPageSwitchHintSwipe(start, end)) return;
+      flashTavernPageSwitchHint(event && event.currentTarget, hintText);
+    }
+
+    function onContextMenu(event) {
+      if (typeof options.onToggleCollapse !== "function") return;
+      if (event && typeof event.preventDefault === "function") event.preventDefault();
+      if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+      hideTavernPageSwitchHint();
+      options.onToggleCollapse();
+    }
+
     return h("button", {
       type: "button",
       className: "dsh-tavern-page-switch-button dsh-tavern-page-switch-footer",
@@ -51,7 +85,14 @@ function createTavernPageSwitchButton(service) {
       "data-dsh-tavern-page-switch-surface": "footer",
       onClick: function () {
         service.setMode(snapshot.native ? "tavern" : "native");
-      }
+      },
+      onMouseEnter: showHint,
+      onMouseLeave: hideHint,
+      onFocus: showHint,
+      onBlur: hideHint,
+      onTouchStart: onTouchStart,
+      onTouchEnd: onTouchEnd,
+      onContextMenu: onContextMenu
     },
       wide ? h("span", { className: "dsh-tavern-page-switch-button-label" }, snapshot.wideLabel) : null,
       h("span", { className: "dsh-tavern-page-switch-button-value", "aria-hidden": "true" }, wide ? snapshot.pageLabel : "⇄")

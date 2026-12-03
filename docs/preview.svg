@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="左栏按钮把 Tavern 页面换成宿主原生侧栏；左击切换样式，右击折叠或展开，悬浮查看提示">
+  <rect width="640" height="300" fill="#141519"/>
+
+  <rect x="30" y="24" width="240" height="212" rx="16" fill="#1b1c20" stroke="#2a2c33"/>
+  <text x="46" y="48" fill="#8ab4ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600">酒馆</text>
+  <rect x="46" y="64" width="120" height="10" rx="5" fill="#3a3d46"/>
+  <rect x="46" y="86" width="196" height="10" rx="5" fill="#2c2f36"/>
+  <rect x="46" y="106" width="172" height="10" rx="5" fill="#2c2f36"/>
+  <rect x="46" y="126" width="188" height="10" rx="5" fill="#2c2f36"/>
+  <path d="M46 152 h208" stroke="#2a2c33"/>
+  <circle cx="56" cy="208" r="12" fill="#3a3d46"/>
+  <rect x="76" y="202" width="64" height="12" rx="6" fill="#2c2f36"/>
+  <rect x="154" y="194" width="100" height="28" rx="8" fill="#2c2f36" stroke="#3a3d46"/>
+  <text x="204" y="213" text-anchor="middle" fill="#f0f1f5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600">左栏 酒馆</text>
+
+  <path d="M282 112 h56 M330 104 l8 8 -8 8" fill="none" stroke="#8ab4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M358 146 h-56 M310 138 l-8 8 8 8" fill="none" stroke="#f0f1f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="184" text-anchor="middle" fill="#6d7280" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">切换</text>
+
+  <rect x="370" y="24" width="240" height="212" rx="16" fill="#1b1c20" stroke="#2a2c33"/>
+  <text x="386" y="48" fill="#8ab4ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600">原生</text>
+  <rect x="386" y="64" width="14" height="14" rx="4" fill="#2c2f36" stroke="#3a3d46"/>
+  <rect x="408" y="66" width="128" height="10" rx="5" fill="#3a3d46"/>
+  <rect x="386" y="90" width="14" height="14" rx="4" fill="#2c2f36" stroke="#3a3d46"/>
+  <rect x="408" y="92" width="104" height="10" rx="5" fill="#2c2f36"/>
+  <rect x="386" y="116" width="14" height="14" rx="4" fill="#2c2f36" stroke="#3a3d46"/>
+  <rect x="408" y="118" width="148" height="10" rx="5" fill="#2c2f36"/>
+  <path d="M386 152 h208" stroke="#2a2c33"/>
+  <circle cx="396" cy="208" r="12" fill="#3a3d46"/>
+  <rect x="416" y="202" width="64" height="12" rx="6" fill="#2c2f36"/>
+  <rect x="494" y="194" width="100" height="28" rx="8" fill="#2c2f36" stroke="#3a3d46"/>
+  <text x="544" y="213" text-anchor="middle" fill="#f0f1f5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600">左栏 原生</text>
+
+  <rect x="44" y="256" width="152" height="26" rx="13" fill="#1b1c20" stroke="#2a2c33"/>
+  <text x="120" y="273" text-anchor="middle" fill="#9aa3b2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">左击 · 切换样式</text>
+  <rect x="232" y="256" width="176" height="26" rx="13" fill="#1b1c20" stroke="#2a2c33"/>
+  <text x="320" y="273" text-anchor="middle" fill="#9aa3b2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">右击 · 折叠 / 展开</text>
+  <rect x="444" y="256" width="152" height="26" rx="13" fill="#1b1c20" stroke="#2a2c33"/>
+  <text x="520" y="273" text-anchor="middle" fill="#9aa3b2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">悬浮 · 简要提示</text>
+</svg>

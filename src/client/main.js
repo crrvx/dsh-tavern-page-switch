@@ -24,7 +24,28 @@ function applyTavernPageSwitch(ctx) {
   }
   var slots = ctx.slots;
   var shadow = createTavernNativeShadow({ slots: slots, service: service });
-  var SwitchButton = createTavernPageSwitchButton(service);
+  var layoutWarningIssued = false;
+
+  function toggleCollapse() {
+    var layout = null;
+    if (typeof ctx.get === "function") {
+      try {
+        layout = ctx.get("layout");
+      } catch (error) {
+        layout = null;
+      }
+    }
+    if (!layout || typeof layout.toggleSidebar !== "function") {
+      if (!layoutWarningIssued) {
+        layoutWarningIssued = true;
+        console.warn("[dsh-tavern-page-switch] layout.toggleSidebar is unavailable; right-click cannot toggle the sidebar");
+      }
+      return;
+    }
+    layout.toggleSidebar();
+  }
+
+  var SwitchButton = createTavernPageSwitchButton(service, { onToggleCollapse: toggleCollapse });
   var loginRow = null;
   var railFooter = null;
 
@@ -44,7 +65,8 @@ function applyTavernPageSwitch(ctx) {
       return createTavernPageSwitchLoginRow({
         document: document,
         window: typeof window === "undefined" ? undefined : window,
-        service: service
+        service: service,
+        onToggleCollapse: toggleCollapse
       });
     } catch (error) {
       console.warn("[dsh-tavern-page-switch] cannot mount the login-row switch", error);
@@ -58,7 +80,8 @@ function applyTavernPageSwitch(ctx) {
       return createTavernPageSwitchRailFooter({
         document: document,
         window: typeof window === "undefined" ? undefined : window,
-        service: service
+        service: service,
+        onToggleCollapse: toggleCollapse
       });
     } catch (error) {
       console.warn("[dsh-tavern-page-switch] cannot mount the rail-footer switch", error);

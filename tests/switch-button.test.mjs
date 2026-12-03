@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadClientContext, makeDocument, makeReact, makeWindow } from "./helpers.mjs";
+import { loadClientContext, makeDocument, makeDomDocument, makeReact, makeWindow } from "./helpers.mjs";
 
 function childrenOf(tree) {
   const children = tree.props.children;
@@ -108,3 +108,36 @@ test("legacy React without useSyncExternalStore still rerenders after a switch",
   assert.equal(second.props["data-dsh-tavern-page-switch"], "native");
   assert.equal(childrenOf(second)[1].props.children, "原生");
 });
+
+test("footer button forwards right clicks and shows the hint on hover", async () => {
+  const win = makeWindow();
+  const doc = makeDomDocument();
+  const react = makeReact();
+  const context = await loadClientContext({ win, doc, react, button: true });
+  const store = context.createTavernPageSwitchStore({ window: win, document: doc });
+  store.setAvailable(true);
+  let collapsed = 0;
+  const Button = context.createTavernPageSwitchButton(store, { onToggleCollapse: () => { collapsed += 1; } });
+  const tree = Button({ wide: true });
+  const element = doc.createElement("button");
+  doc.body.appendChild(element);
+
+  tree.props.onMouseEnter({ currentTarget: element });
+  const hint = doc.getElementById("dsh-tavern-page-switch-hint");
+  assert.ok(hint);
+  assert.match(hint.textContent, /右击折叠左栏/);
+  assert.equal(hint.getAttribute("data-visible"), "true");
+  tree.props.onMouseLeave();
+  assert.equal(hint.getAttribute("data-visible"), "false");
+
+  let prevented = 0;
+  tree.props.onContextMenu({ preventDefault() { prevented += 1; }, stopPropagation() {} });
+  assert.equal(collapsed, 1);
+  assert.equal(prevented, 1);
+  assert.equal(store.getMode(), "tavern");
+
+  tree.props.onTouchStart({ touches: [{ clientX: 10, clientY: 100 }] });
+  tree.props.onTouchEnd({ currentTarget: element, changedTouches: [{ clientX: 12, clientY: 60 }] });
+  assert.equal(hint.getAttribute("data-visible"), "true");
+});
+

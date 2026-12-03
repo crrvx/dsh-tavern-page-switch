@@ -35,7 +35,7 @@ async function setup(options) {
   footArea.appendChild(settingsArea);
   doc.body.appendChild(footArea);
 
-  const controller = context.createTavernPageSwitchRailFooter({ document: doc, window: win, service });
+  const controller = context.createTavernPageSwitchRailFooter({ document: doc, window: win, service, onToggleCollapse: options.onToggleCollapse });
   return { context, doc, win, service, controller, footArea, settingsArea, row, account };
 }
 
@@ -113,3 +113,17 @@ test("dispose removes the rail switch and body class", async () => {
   assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-rail-footer-active"), false);
   assert.equal(footArea.querySelector(".dsh-tavern-page-switch-rail-button"), null);
 });
+
+test("right click toggles the sidebar from the collapsed rail", async () => {
+  let collapsed = 0;
+  const { doc, service, controller } = await setup({ onToggleCollapse: () => { collapsed += 1; } });
+  const button = controller.getButton();
+  button.dispatchEvent({ type: "mouseenter" });
+  const hint = doc.getElementById("dsh-tavern-page-switch-hint");
+  assert.match(hint.textContent, /右击展开左栏/);
+  button.dispatchEvent({ type: "contextmenu", preventDefault() {}, stopPropagation() {} });
+  assert.equal(collapsed, 1);
+  assert.equal(service.getMode(), "tavern");
+  assert.equal(hint.getAttribute("data-visible"), "false");
+});
+

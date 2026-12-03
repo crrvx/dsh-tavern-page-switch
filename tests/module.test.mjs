@@ -127,6 +127,44 @@ test("client module degrades to an inert plugin when React is missing", async ()
   exportsObj.apply({});
 });
 
+test("right-click asks the host layout service to toggle the sidebar", async () => {
+  const source = await readFile(path.join(root, "lib", "client.js"), "utf8");
+  const captured = {};
+  const win = makeWindow();
+  win.__ModuleLoader__ = { load(definition) { captured.definition = definition; } };
+  const context = vm.createContext({ window: win, document: makeDocument(), console });
+  vm.runInContext(source, context);
+  const exportsObj = captured.definition.factory((name) => (name === "react" ? makeReact() : {}));
+  let toggled = 0;
+  const layout = { toggleSidebar() { toggled += 1; } };
+  const slots = slotsWithInject();
+  const ctx = {
+    provided: null,
+    cleanup: null,
+    effect(run) { this.cleanup = run(); },
+    provide(name, service) { this.provided = { name, service }; },
+    get(name) { return name === "layout" ? layout : null; },
+    slots
+  };
+  exportsObj.apply(ctx);
+  const service = ctx.provided.service;
+  service.setAvailable(true);
+  const entry = slots.entries("sidebar.footer.action")[0];
+  const tree = entry.component({ wide: true });
+  let prevented = 0;
+  tree.props.onContextMenu({ preventDefault() { prevented += 1; }, stopPropagation() {} });
+  assert.equal(prevented, 1);
+  assert.equal(toggled, 1);
+  assert.equal(service.getMode(), "tavern");
+
+  ctx.get = () => null;
+  tree.props.onContextMenu({ preventDefault() {}, stopPropagation() {} });
+  assert.equal(toggled, 1);
+  assert.equal(service.getMode(), "tavern");
+  ctx.cleanup();
+});
+
+
 test("package manifest and host entry expose the dsh bundle contract", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   assert.equal(manifest.dsh.manifestVersion, 1);
@@ -134,7 +172,7 @@ test("package manifest and host entry expose the dsh bundle contract", async () 
   assert.equal(manifest.dsh.client.platform, "web");
   assert.equal(manifest.dsh.client.inject.join(","), "@deepseek-ai/dsh-client-modules,@deepseek-ai/dsh-client-ui-slots");
   assert.equal(manifest.exports["./client"], "./lib/client.js");
-  assert.match(manifest.version, /^0\.2\./);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   const host = await import("../lib/index.js");
   assert.equal(host.name, "dsh-tavern-page-switch");
   assert.equal(Array.isArray(host.inject), true);

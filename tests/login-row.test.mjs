@@ -20,7 +20,7 @@ async function setup(options) {
     row.appendChild(slot);
   }
   doc.body.appendChild(row);
-  const controller = context.createTavernPageSwitchLoginRow({ document: doc, window: win, service });
+  const controller = context.createTavernPageSwitchLoginRow({ document: doc, window: win, service, onToggleCollapse: options.onToggleCollapse });
   return { context, doc, win, service, row, slot, controller };
 }
 
@@ -123,3 +123,30 @@ test("measured row width is used when the account has no expanded marker", async
   controller.sync();
   assert.equal(controller.getButton(), null);
 });
+
+test("right click collapses the sidebar without changing the page mode", async () => {
+  let collapsed = 0;
+  const { doc, service, controller } = await setup({ onToggleCollapse: () => { collapsed += 1; } });
+  const button = controller.getButton();
+  button.dispatchEvent({ type: "mouseenter" });
+  const hint = doc.getElementById("dsh-tavern-page-switch-hint");
+  assert.ok(hint);
+  assert.match(hint.textContent, /右击折叠左栏/);
+  assert.equal(button.getAttribute("aria-describedby"), "dsh-tavern-page-switch-hint");
+
+  let prevented = 0;
+  let stopped = 0;
+  button.dispatchEvent({
+    type: "contextmenu",
+    preventDefault() { prevented += 1; },
+    stopPropagation() { stopped += 1; }
+  });
+  assert.equal(collapsed, 1);
+  assert.equal(prevented, 1);
+  assert.equal(stopped, 1);
+  assert.equal(service.getMode(), "tavern");
+  assert.equal(hint.getAttribute("data-visible"), "false");
+  assert.equal(button.getAttribute("aria-describedby"), null);
+  controller.dispose();
+});
+
