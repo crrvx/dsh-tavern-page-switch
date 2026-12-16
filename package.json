@@ -13,13 +13,13 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
-    "./icon": "./icon.svg"
+    "./icon": "./dist/icon.svg"
   },
   "files": [
     "lib",
     "cordis.patch.yml",
     "docs",
-    "icon.svg",
+    "dist/icon.svg",
     "README.md",
     "README.en.md",
     "LICENSE"
