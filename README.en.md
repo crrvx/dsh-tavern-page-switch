@@ -38,6 +38,7 @@ This plugin adds a switch button at the right of the left sidebar's account row,
 - **Left-click collapse/expand**: left-clicking asks the host layout service to collapse or expand the left sidebar without changing the current page style; without that service the click is ignored and a warning is logged once.
 - **Hover hint**: hovering or focusing shows `左击折叠左栏 · 右击切换样式` (`左击展开左栏 · 右击切换样式` while collapsed).
 - **Mobile adaptation**: when the mobile drawer footer row (`[data-mobile-nav="drawer-actions"]`, the same row as the session-log action) exists, the switch moves onto that row, right-aligned; on narrow screens the account-row, collapsed-rail and footer buttons stay hidden.
+- **Host collapse toggle**: the host's top-left collapse/expand button keeps its appearance and left-click collapse/expand; right-clicking it switches the Tavern/native page style just like the switch button.
 - **Safe fallback**: if a page, the account row or the expected slot shape is missing, the button falls back to the footer and finally hides; Tavern is untouched.
 - **Persistence**: key `dsh-tavern-sidebar-style`, values `tavern` / `native`; storage events sync tabs.
 
@@ -96,7 +97,7 @@ Keep existing bundles and append only this one. A page refresh alone does not lo
 ```sh
 node build.mjs          # rebuild lib/client.js
 node build.mjs --check  # fail if stale
-node --test tests/      # 55 tests
+node --test tests/      # 60 tests
 ```
 
 `lib/client.js` is generated. Source lives in `src/client/` (`core`, `shadow`, `hint`, `switch-button`, `login-row`, `rail-button`, `styles`, `main`); `build.mjs` wraps it in the DSH module loader.
@@ -116,6 +117,6 @@ service.subscribe(fn);   // returns unsubscribe
 
 **0.1.x is not usable**: it depended on a Tavern seam patch. 0.2.x needs none. If the old patch was applied, restore the four Tavern files from its backup or reinstall Tavern.
 
-**Verification**: 55/55 plugin tests pass (including left-click collapse, hover hints and mobile drawer-footer placement); headless Chrome geometry checks cover the wide account row, collapsed bottom placement, missing-account-row fallback and hint placement.
+**Verification**: 60/60 plugin tests pass (including left-click collapse, hover hints, mobile drawer-footer placement and right-click style switching on the host collapse toggle); headless Chrome geometry checks cover the wide account row, collapsed bottom placement, missing-account-row fallback and hint placement.
 
 **License**: `AGPL-3.0-or-later`; full text in [LICENSE](LICENSE). Source: https://github.com/crrvx/dsh-tavern-page-switch. If you run a modified copy as a network service, keep its Corresponding Source available (AGPL §13). 0.2.0 and earlier were MIT; 0.2.1 and later are AGPL.

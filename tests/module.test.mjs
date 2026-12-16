@@ -212,6 +212,36 @@ test("the client mounts the switch on the mobile drawer actions row", async () =
   assert.equal(drawerActions.querySelector('[data-dsh-tavern-page-switch-surface="mobile-row"]'), null);
 });
 
+test("the client lets right click switch style on the host sidebar toggle", async () => {
+  const source = await readFile(path.join(root, "lib", "client.js"), "utf8");
+  const captured = {};
+  const win = makeWindow();
+  win.__ModuleLoader__ = { load(definition) { captured.definition = definition; } };
+  const doc = makeDomDocument();
+  const toggle = doc.createElement("button");
+  toggle.setAttribute("data-sidebar-toggle", "");
+  doc.body.appendChild(toggle);
+  const context = vm.createContext({ window: win, document: doc, console });
+  vm.runInContext(source, context);
+  const exportsObj = captured.definition.factory((name) => (name === "react" ? makeReact() : {}));
+  const slots = slotsWithInject();
+  const ctx = {
+    provided: null,
+    cleanup: null,
+    effect(run) { this.cleanup = run(); },
+    provide(name, service) { this.provided = { name, service }; },
+    slots
+  };
+  exportsObj.apply(ctx);
+  const service = ctx.provided.service;
+  service.setAvailable(true);
+  let prevented = 0;
+  toggle.dispatchEvent({ type: "contextmenu", preventDefault() { prevented += 1; }, stopPropagation() {} });
+  assert.equal(prevented, 1);
+  assert.equal(service.getMode(), "native");
+  ctx.cleanup();
+});
+
 test("package manifest and host entry expose the dsh bundle contract", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   assert.equal(manifest.dsh.manifestVersion, 1);

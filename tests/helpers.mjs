@@ -324,7 +324,7 @@ export async function loadClientContext(options) {
   if (options.hint || options.button || options.loginRow || options.mobileRow || options.railFooter) {
     vm.runInContext(await readSource("hint.js"), context);
   }
-  if (options.button || options.loginRow || options.mobileRow || options.railFooter) {
+  if (options.button || options.loginRow || options.mobileRow || options.nativeToggle || options.railFooter) {
     vm.runInContext(await readSource("switch-button.js"), context);
   }
   if (options.loginRow || options.mobileRow || options.railFooter) {
@@ -332,6 +332,9 @@ export async function loadClientContext(options) {
   }
   if (options.mobileRow) {
     vm.runInContext(await readSource("mobile-row.js"), context);
+  }
+  if (options.nativeToggle) {
+    vm.runInContext(await readSource("native-toggle.js"), context);
   }
   if (options.railFooter) {
     vm.runInContext(await readSource("rail-button.js"), context);

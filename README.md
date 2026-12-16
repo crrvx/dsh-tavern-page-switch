@@ -38,6 +38,7 @@ Tavern 占用了 DSH 的原生左栏。很多人会在 Tavern 上再加装其他
 - **左击折叠/展开**：左击按钮调用宿主布局服务折叠或展开左栏，不改变当前样式；布局服务不可用时不响应，只打印一次警告。
 - **悬浮提示**：鼠标悬浮或键盘聚焦时显示 `左击折叠左栏 · 右击切换样式`（左栏已折叠时提示 `左击展开左栏 · 右击切换样式`）。
 - **手机端适配**：检测到移动端抽屉底栏 `[data-mobile-nav="drawer-actions"]`（与「导出会话日志」同一行）时，按钮放到该行并靠右；窄屏下账号行、折叠栏和 footer 的按钮让位。
+- **宿主折叠按钮**：左上角宿主的折叠/展开按钮显示不变，左击仍是折叠/展开，右击与切换按钮一致，切换酒馆/原生样式。
 - **安全降级**：任一页面、账号行或槽位结构缺失时退回 footer；再缺失就隐藏按钮，Tavern 不受影响。
 - **持久化**：键 `dsh-tavern-sidebar-style`，值 `tavern` / `native`；storage 事件同步多标签。
 
@@ -96,7 +97,7 @@ pnpm install
 ```sh
 node build.mjs          # 重建 lib/client.js
 node build.mjs --check  # 过期则失败
-node --test tests/      # 55 个测试
+node --test tests/      # 60 个测试
 ```
 
 `lib/client.js` 是生成文件。源码在 `src/client/`（`core`、`shadow`、`hint`、`switch-button`、`login-row`、`rail-button`、`styles`、`main`）；`build.mjs` 负责包装为 DSH 模块。
@@ -116,6 +117,6 @@ service.subscribe(fn);   // 返回取消订阅函数
 
 **0.1.x 不可用**：它依赖给 Tavern 打接缝补丁。0.2.x 不需要；如果装过旧补丁，用备份恢复那 4 个 Tavern 文件，或重装 Tavern。
 
-**验证**：插件测试 55/55 通过（含左击折叠、悬浮提示与手机端抽屉底栏定位）；headless Chrome 组件验收覆盖宽栏账号行同排、折叠栏底部定位、无账号行降级与提示气泡定位。
+**验证**：插件测试 60/60 通过（含左击折叠、悬浮提示、手机端抽屉底栏定位与宿主折叠按钮右击切换）；headless Chrome 组件验收覆盖宽栏账号行同排、折叠栏底部定位、无账号行降级与提示气泡定位。
 
 **许可**：`AGPL-3.0-or-later`，全文见 [LICENSE](LICENSE)。源码：https://github.com/crrvx/dsh-tavern-page-switch。若把修改版作为网络服务运行，请保留 Corresponding Source（AGPL §13）。0.2.0 及更早为 MIT，0.2.1 起为 AGPL。
