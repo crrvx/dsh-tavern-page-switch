@@ -36,21 +36,15 @@ test("one hint node follows the active button and hides again", async () => {
   assert.equal(other.getAttribute("aria-describedby"), null);
 });
 
-test("hover, focus and an upward swipe show the hint", async () => {
+test("hover and focus show the hint", async () => {
   const doc = makeDomDocument();
   const win = makeWindow();
-  let scheduled = null;
-  win.setTimeout = function (callback, delay) {
-    scheduled = { callback, delay };
-    return 11;
-  };
-  win.clearTimeout = function () { scheduled = null; };
   const context = await loadClientContext({ doc, win, hint: true });
   const button = makeButton(doc);
   const handle = context.attachTavernPageSwitchHint(button, {
     document: doc,
     window: win,
-    text: "左击切换样式 · 右击折叠左栏"
+    text: "左击折叠左栏 · 右击切换样式"
   });
   assert.equal(doc.getElementById("dsh-tavern-page-switch-hint"), null);
 
@@ -65,36 +59,23 @@ test("hover, focus and an upward swipe show the hint", async () => {
   button.dispatchEvent({ type: "blur" });
   assert.equal(hint.getAttribute("data-visible"), "false");
 
-  button.dispatchEvent({ type: "touchstart", touches: [{ clientX: 100, clientY: 200 }] });
-  button.dispatchEvent({ type: "touchend", changedTouches: [{ clientX: 102, clientY: 170 }] });
-  assert.equal(hint.getAttribute("data-visible"), "true");
-  assert.equal(scheduled.delay, 2500);
-  scheduled.callback();
-  assert.equal(hint.getAttribute("data-visible"), "false");
-
   handle.dispose();
   button.dispatchEvent({ type: "mouseenter" });
   assert.equal(hint.getAttribute("data-visible"), "false");
 });
 
-test("short or sideways drags do not flash the hint", async () => {
+test("an upward swipe no longer shows the hint", async () => {
   const doc = makeDomDocument();
-  const win = makeWindow();
-  let scheduled = null;
-  win.setTimeout = function (callback) { scheduled = { callback }; return 12; };
-  win.clearTimeout = function () { scheduled = null; };
-  const context = await loadClientContext({ doc, win, hint: true });
+  const context = await loadClientContext({ doc, hint: true });
   const button = makeButton(doc);
-  context.attachTavernPageSwitchHint(button, { document: doc, window: win, text: "提示" });
+  const handle = context.attachTavernPageSwitchHint(button, { document: doc, text: "提示" });
   button.dispatchEvent({ type: "touchstart", touches: [{ clientX: 100, clientY: 200 }] });
-  button.dispatchEvent({ type: "touchend", changedTouches: [{ clientX: 104, clientY: 190 }] });
+  button.dispatchEvent({ type: "touchend", changedTouches: [{ clientX: 102, clientY: 170 }] });
   assert.equal(doc.getElementById("dsh-tavern-page-switch-hint"), null);
-  assert.equal(scheduled, null);
-
-  button.dispatchEvent({ type: "touchstart", touches: [{ clientX: 100, clientY: 200 }] });
-  button.dispatchEvent({ type: "touchend", changedTouches: [{ clientX: 200, clientY: 160 }] });
-  assert.equal(doc.getElementById("dsh-tavern-page-switch-hint"), null);
-  assert.equal(scheduled, null);
+  assert.equal(typeof context.flashTavernPageSwitchHint, "undefined");
+  assert.equal(typeof context.isTavernPageSwitchHintSwipe, "undefined");
+  assert.equal(typeof context.readTavernPageSwitchTouch, "undefined");
+  handle.dispose();
 });
 
 test("hint is placed above the button and flips below near the viewport top", async () => {

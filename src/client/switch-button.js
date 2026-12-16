@@ -44,7 +44,6 @@ function createTavernPageSwitchButton(service, options) {
     if (!snapshot.available) return null;
     var wide = Boolean(props && props.wide);
     var hintText = readTavernPageSwitchHintText(!wide);
-    var touchStart = null;
 
     function showHint(event) {
       var button = event && event.currentTarget;
@@ -54,18 +53,6 @@ function createTavernPageSwitchButton(service, options) {
 
     function hideHint() {
       hideTavernPageSwitchHint();
-    }
-
-    function onTouchStart(event) {
-      touchStart = readTavernPageSwitchTouch(event, false);
-    }
-
-    function onTouchEnd(event) {
-      var start = touchStart;
-      touchStart = null;
-      var end = readTavernPageSwitchTouch(event, true);
-      if (!isTavernPageSwitchHintSwipe(start, end)) return;
-      flashTavernPageSwitchHint(event && event.currentTarget, hintText);
     }
 
     function onToggleCollapse() {
@@ -94,8 +81,6 @@ function createTavernPageSwitchButton(service, options) {
       onMouseLeave: hideHint,
       onFocus: showHint,
       onBlur: hideHint,
-      onTouchStart: onTouchStart,
-      onTouchEnd: onTouchEnd,
       onContextMenu: onContextMenu
     },
       wide ? h("span", { className: "dsh-tavern-page-switch-button-label" }, snapshot.wideLabel) : null,

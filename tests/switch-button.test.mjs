@@ -154,8 +154,7 @@ test("footer button collapses on left click, switches on right click and shows t
   assert.equal(store.getMode(), "native");
   assert.equal(prevented, 1);
 
-  tree.props.onTouchStart({ touches: [{ clientX: 10, clientY: 100 }] });
-  tree.props.onTouchEnd({ currentTarget: element, changedTouches: [{ clientX: 12, clientY: 60 }] });
-  assert.equal(hint.getAttribute("data-visible"), "true");
+  assert.equal(tree.props.onTouchStart, undefined);
+  assert.equal(tree.props.onTouchEnd, undefined);
 });
 
