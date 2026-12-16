@@ -37,7 +37,7 @@ Tavern 占用了 DSH 的原生左栏。很多人会在 Tavern 上再加装其他
 - **账号行按钮**：宽栏时与账号同排、靠右显示与宿主顶部折叠按钮相同的原生侧栏图标和当前页面文字（`原生` 或 `酒馆`）；左击折叠或展开左栏，右击切到另一种。折叠栏移到左栏最底部，账号行缺失时退回 footer，窄栏只显示 `⇄`。
 - **左击折叠/展开**：左击按钮调用宿主布局服务折叠或展开左栏，不改变当前样式；布局服务不可用时不响应，只打印一次警告。
 - **悬浮提示**：鼠标悬浮或键盘聚焦时显示 `左击折叠左栏 · 右击切换样式`（左栏已折叠时提示 `左击展开左栏 · 右击切换样式`）。
-- **手机端适配**：检测到移动端抽屉底栏 `[data-mobile-nav="drawer-actions"]`（与「导出会话日志」同一行）时，按钮放到该行并靠右；窄屏下账号行、折叠栏和 footer 的按钮让位。
+- **手机端适配**：移动端（dsh-web-mobile）下，底部按钮只负责点击切换左栏样式；优先放到 Tavern 手机侧栏底部的更新操作行（`.dsh-tavern-update-actions`），没有该行时退回抽屉底部账户行；旧版 `[data-mobile-nav="drawer-actions"]` 行仍兼容。窄屏下桌面端的账号行、折叠栏和 footer 按钮隐藏。
 - **宿主折叠按钮**：左上角宿主的折叠/展开按钮显示不变，左击仍是折叠/展开，右击与切换按钮一致，切换酒馆/原生样式。
 - **安全降级**：任一页面、账号行或槽位结构缺失时退回 footer；再缺失就隐藏按钮，Tavern 不受影响。
 - **持久化**：键 `dsh-tavern-sidebar-style`，值 `tavern` / `native`；storage 事件同步多标签。
@@ -49,7 +49,7 @@ Tavern 占用了 DSH 的原生左栏。很多人会在 Tavern 上再加装其他
 
 ### 限制
 
-只切换左栏，对话与右侧面板继续运行。识别依赖宿主声明 `sidebar.workspaces.directoryFlow`、Tavern 声明 `tavern.sidebar.chrome`。账号行按钮依赖宿主 `settings.launcher` 槽与账号按钮的 `data-collapsed` 标记；折叠栏的底部定位还依赖 footer 槽。结构变化时按钮退回 footer。左击折叠依赖宿主的布局服务 `layout.toggleSidebar`；触摸设备没有右击，无法用这个按钮切换样式。手机端位置依赖移动端插件的 `[data-mobile-nav="drawer-actions"]` 标记。只有官方 DSH 构建才替换宿主品牌。从原生切回不会强制展开左栏。
+只切换左栏，对话与右侧面板继续运行。识别依赖宿主声明 `sidebar.workspaces.directoryFlow`、Tavern 声明 `tavern.sidebar.chrome`。账号行按钮依赖宿主 `settings.launcher` 槽与账号按钮的 `data-collapsed` 标记；折叠栏的底部定位还依赖 footer 槽。结构变化时按钮退回 footer。左击折叠依赖宿主的布局服务 `layout.toggleSidebar`；触摸设备没有右击，无法用这个按钮切换样式。手机端位置依赖移动端布局的 `[data-mobile-nav="frame"]` 标记与 Tavern 手机侧栏的 `.dsh-tavern-update-actions` 行（旧版布局使用 `[data-mobile-nav="drawer-actions"]`）。只有官方 DSH 构建才替换宿主品牌。从原生切回不会强制展开左栏。
 
 ## 安装
 

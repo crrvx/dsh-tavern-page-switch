@@ -205,9 +205,11 @@ test("the client mounts the switch on the mobile drawer actions row", async () =
   assert.equal(drawerActions.children[drawerActions.children.length - 1], button);
   assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-mobile-row-active"), true);
   button.click();
-  assert.equal(toggled, 1);
-  service.setMode("native");
+  assert.equal(service.getMode(), "native");
+  assert.equal(toggled, 0);
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
+  button.click();
+  assert.equal(service.getMode(), "tavern");
   ctx.cleanup();
   assert.equal(drawerActions.querySelector('[data-dsh-tavern-page-switch-surface="mobile-row"]'), null);
 });

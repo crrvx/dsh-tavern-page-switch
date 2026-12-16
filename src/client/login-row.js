@@ -129,6 +129,11 @@ function createTavernPageSwitchLoginRow(options) {
     var snapshot = readSnapshot();
     var slot = doc.querySelector ? doc.querySelector(TAVERN_PAGE_SWITCH_LAUNCHER_SELECTOR) : null;
     var row = slot && slot.parentElement;
+    if (doc.querySelector && doc.querySelector('[data-mobile-nav="frame"]')) {
+      removeButton();
+      observeRow(null);
+      return;
+    }
     if (!slot) {
       removeButton();
       observeRow(null);

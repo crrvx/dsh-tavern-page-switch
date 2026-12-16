@@ -1,7 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 var TAVERN_PAGE_SWITCH_MOBILE_ACTIVE_CLASS = "dsh-tavern-page-switch-mobile-row-active";
 var TAVERN_PAGE_SWITCH_MOBILE_BUTTON_CLASS = "dsh-tavern-page-switch-mobile-button";
-var TAVERN_PAGE_SWITCH_MOBILE_ROW_SELECTOR = '[data-mobile-nav="drawer-actions"]';
+var TAVERN_PAGE_SWITCH_MOBILE_LEGACY_ROW_SELECTOR = '[data-mobile-nav="drawer-actions"]';
+var TAVERN_PAGE_SWITCH_MOBILE_FRAME_SELECTOR = '[data-mobile-nav="frame"]';
+var TAVERN_PAGE_SWITCH_MOBILE_UPDATE_ACTIONS_SELECTOR = ".dsh-tavern-update-actions";
+var TAVERN_PAGE_SWITCH_MOBILE_FOOTER_ROW_SELECTOR = '[class*="sidebarCol"] [class*="triggerRow"]';
+
+function findTavernPageSwitchMobileRow(doc) {
+  if (!doc || typeof doc.querySelector !== "function") return null;
+  var legacy = doc.querySelector(TAVERN_PAGE_SWITCH_MOBILE_LEGACY_ROW_SELECTOR);
+  if (legacy) return legacy;
+  if (!doc.querySelector(TAVERN_PAGE_SWITCH_MOBILE_FRAME_SELECTOR)) return null;
+  var actions = doc.querySelector(TAVERN_PAGE_SWITCH_MOBILE_UPDATE_ACTIONS_SELECTOR);
+  if (actions) return actions;
+  return doc.querySelector(TAVERN_PAGE_SWITCH_MOBILE_FOOTER_ROW_SELECTOR);
+}
+
+function readTavernPageSwitchMobileLabel(snapshot) {
+  return snapshot.native
+    ? "当前“原生”，点击切换到“酒馆”"
+    : "当前“酒馆”，点击切换到“原生”";
+}
 
 function createTavernPageSwitchMobileRow(options) {
   options = options || {};
@@ -10,13 +29,11 @@ function createTavernPageSwitchMobileRow(options) {
   var service = options.service;
   var button = null;
   var iconNode = null;
-  var valueNode = null;
   var active = false;
   var disposed = false;
   var started = false;
   var unsubscribe = null;
   var observer = null;
-  var hint = null;
 
   function readSnapshot() {
     return readTavernPageSwitchSnapshot(service);
@@ -32,20 +49,10 @@ function createTavernPageSwitchMobileRow(options) {
 
   function applySnapshot(element, snapshot) {
     element.setAttribute("data-dsh-tavern-page-switch", snapshot.mode);
-    element.setAttribute("aria-label", snapshot.label);
-    setTavernPageSwitchText(valueNode, snapshot.pageLabel);
+    element.setAttribute("aria-label", readTavernPageSwitchMobileLabel(snapshot));
   }
 
   function handleClick() {
-    if (typeof options.onToggleCollapse !== "function") return;
-    if (hint && typeof hint.hide === "function") hint.hide();
-    options.onToggleCollapse();
-  }
-
-  function handleContextMenu(event) {
-    if (event && typeof event.preventDefault === "function") event.preventDefault();
-    if (event && typeof event.stopPropagation === "function") event.stopPropagation();
-    if (hint && typeof hint.hide === "function") hint.hide();
     var snapshot = readSnapshot();
     if (!snapshot.available) return;
     service.setMode(snapshot.native ? "tavern" : "native");
@@ -58,35 +65,22 @@ function createTavernPageSwitchMobileRow(options) {
     element.className = "dsh-tavern-page-switch-button " + TAVERN_PAGE_SWITCH_MOBILE_BUTTON_CLASS;
     element.setAttribute("data-dsh-tavern-page-switch-surface", "mobile-row");
     iconNode = createTavernPageSwitchNativeIcon(doc);
-    valueNode = doc.createElement("span");
-    valueNode.className = "dsh-tavern-page-switch-button-value";
-    valueNode.setAttribute("aria-hidden", "true");
     element.appendChild(iconNode);
-    element.appendChild(valueNode);
     element.addEventListener("click", handleClick);
-    element.addEventListener("contextmenu", handleContextMenu);
-    hint = attachTavernPageSwitchHint(element, {
-      document: doc,
-      window: win,
-      text: readTavernPageSwitchHintText(false)
-    });
     return element;
   }
 
   function removeButton() {
-    if (hint && typeof hint.dispose === "function") hint.dispose();
-    hint = null;
     if (button && button.parentNode) button.parentNode.removeChild(button);
     button = null;
     iconNode = null;
-    valueNode = null;
     setActive(false);
   }
 
   function sync() {
     if (disposed) return;
     var snapshot = readSnapshot();
-    var row = doc.querySelector ? doc.querySelector(TAVERN_PAGE_SWITCH_MOBILE_ROW_SELECTOR) : null;
+    var row = findTavernPageSwitchMobileRow(doc);
     if (!row || !snapshot.available) {
       removeButton();
       return;

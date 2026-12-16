@@ -78,6 +78,8 @@ function matchesSelector(element, selector) {
       ? element.hasAttribute(tagged[2])
       : element.getAttribute(tagged[2]) === tagged[3];
   }
+  const classOnly = /^\.([\w-]+)$/.exec(value);
+  if (classOnly) return Boolean(element.classList && element.classList.contains(classOnly[1]));
   if (/^[a-zA-Z][\w-]*$/.test(value)) return element.tagName.toLowerCase() === value.toLowerCase();
   return false;
 }
