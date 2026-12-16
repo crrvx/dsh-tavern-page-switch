@@ -8,8 +8,8 @@ var tavernPageSwitchHintState = null;
 
 function readTavernPageSwitchHintText(collapsed) {
   return collapsed
-    ? "左击切换样式 · 右击展开左栏"
-    : "左击切换样式 · 右击折叠左栏";
+    ? "左击展开左栏 · 右击切换样式"
+    : "左击折叠左栏 · 右击切换样式";
 }
 
 function clearTavernPageSwitchHintTimer(state) {

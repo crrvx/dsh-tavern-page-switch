@@ -46,14 +46,15 @@ test("footer button subscribes to store updates through the snapshot hook", asyn
   assert.equal(subscribed, 1);
 });
 
-test("wide button shows the current page and toggles both ways", async () => {
+test("wide button shows the current page and switches style on right click", async () => {
   const win = makeWindow();
   const doc = makeDocument();
   const react = makeReact();
   const context = await loadClientContext({ win, doc, react, button: true });
   const store = context.createTavernPageSwitchStore({ window: win, document: doc });
   store.setAvailable(true);
-  const Button = context.createTavernPageSwitchButton(store);
+  let collapsed = 0;
+  const Button = context.createTavernPageSwitchButton(store, { onToggleCollapse: () => { collapsed += 1; } });
 
   const tavernTree = Button({ wide: true });
   assert.equal(tavernTree.type, "button");
@@ -66,6 +67,17 @@ test("wide button shows the current page and toggles both ways", async () => {
   assert.equal(tavernChildren[1].props.children, "酒馆");
 
   tavernTree.props.onClick();
+  assert.equal(collapsed, 1);
+  assert.equal(store.getMode(), "tavern");
+
+  let prevented = 0;
+  let stopped = 0;
+  tavernTree.props.onContextMenu({
+    preventDefault() { prevented += 1; },
+    stopPropagation() { stopped += 1; }
+  });
+  assert.equal(prevented, 1);
+  assert.equal(stopped, 1);
   assert.equal(store.getMode(), "native");
   const nativeTree = Button({ wide: true });
   assert.equal(nativeTree.props["data-dsh-tavern-page-switch"], "native");
@@ -74,9 +86,9 @@ test("wide button shows the current page and toggles both ways", async () => {
   assert.match(nativeTree.props["aria-label"], /原生/);
   assert.equal(nativeTree.props.title, undefined, "the native title tooltip must be gone");
 
-  nativeTree.props.onClick();
+  nativeTree.props.onContextMenu({ preventDefault() {}, stopPropagation() {} });
   assert.equal(store.getMode(), "tavern");
-  assert.match(Button({ wide: true }).props["aria-label"], /当前“酒馆”，点击切换到“原生”/);
+  assert.match(Button({ wide: true }).props["aria-label"], /当前“酒馆”，右击切换到“原生”/);
   assert.equal(Button({ wide: true }).props.title, undefined);
 });
 
@@ -104,14 +116,14 @@ test("legacy React without useSyncExternalStore still rerenders after a switch",
   const Button = context.createTavernPageSwitchButton(store);
   const first = Button({ wide: true });
   assert.equal(first.props["data-dsh-tavern-page-switch"], "tavern");
-  first.props.onClick();
+  first.props.onContextMenu({ preventDefault() {}, stopPropagation() {} });
   assert.equal(store.getMode(), "native");
   const second = Button({ wide: true });
   assert.equal(second.props["data-dsh-tavern-page-switch"], "native");
   assert.equal(childrenOf(second)[1].props.children, "原生");
 });
 
-test("footer button forwards right clicks and shows the hint on hover", async () => {
+test("footer button collapses on left click, switches on right click and shows the hint on hover", async () => {
   const win = makeWindow();
   const doc = makeDomDocument();
   const react = makeReact();
@@ -127,16 +139,20 @@ test("footer button forwards right clicks and shows the hint on hover", async ()
   tree.props.onMouseEnter({ currentTarget: element });
   const hint = doc.getElementById("dsh-tavern-page-switch-hint");
   assert.ok(hint);
-  assert.match(hint.textContent, /右击折叠左栏/);
+  assert.match(hint.textContent, /左击折叠左栏/);
+  assert.match(hint.textContent, /右击切换样式/);
   assert.equal(hint.getAttribute("data-visible"), "true");
   tree.props.onMouseLeave();
   assert.equal(hint.getAttribute("data-visible"), "false");
 
+  tree.props.onClick();
+  assert.equal(collapsed, 1);
+  assert.equal(store.getMode(), "tavern");
+
   let prevented = 0;
   tree.props.onContextMenu({ preventDefault() { prevented += 1; }, stopPropagation() {} });
-  assert.equal(collapsed, 1);
+  assert.equal(store.getMode(), "native");
   assert.equal(prevented, 1);
-  assert.equal(store.getMode(), "tavern");
 
   tree.props.onTouchStart({ touches: [{ clientX: 10, clientY: 100 }] });
   tree.props.onTouchEnd({ currentTarget: element, changedTouches: [{ clientX: 12, clientY: 60 }] });

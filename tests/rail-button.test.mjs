@@ -39,8 +39,9 @@ async function setup(options) {
   return { context, doc, win, service, controller, footArea, settingsArea, row, account };
 }
 
-test("collapsed footer appends one switch after the account and toggles both ways", async () => {
-  const { doc, service, footArea, settingsArea, controller } = await setup();
+test("collapsed footer appends one switch after the account, collapses on left click and switches on right click", async () => {
+  let collapsed = 0;
+  const { doc, service, footArea, settingsArea, controller } = await setup({ onToggleCollapse: () => { collapsed += 1; } });
   const button = controller.getButton();
   assert.ok(button);
   assert.equal(button.parentNode, footArea);
@@ -52,12 +53,16 @@ test("collapsed footer appends one switch after the account and toggles both way
   assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-rail-footer-active"), true);
 
   button.click();
+  assert.equal(collapsed, 1);
+  assert.equal(service.getMode(), "tavern");
+
+  button.dispatchEvent({ type: "contextmenu", preventDefault() {}, stopPropagation() {} });
   assert.equal(service.getMode(), "native");
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
   assert.match(button.getAttribute("aria-label"), /原生/);
   assert.equal(button.getAttribute("title"), null, "no native title tooltip");
 
-  button.click();
+  button.dispatchEvent({ type: "contextmenu", preventDefault() {}, stopPropagation() {} });
   assert.equal(service.getMode(), "tavern");
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "tavern");
 });
@@ -115,16 +120,19 @@ test("dispose removes the rail switch and body class", async () => {
   assert.equal(footArea.querySelector(".dsh-tavern-page-switch-rail-button"), null);
 });
 
-test("right click toggles the sidebar from the collapsed rail", async () => {
+test("left click collapses from the rail and right click switches style", async () => {
   let collapsed = 0;
   const { doc, service, controller } = await setup({ onToggleCollapse: () => { collapsed += 1; } });
   const button = controller.getButton();
   button.dispatchEvent({ type: "mouseenter" });
   const hint = doc.getElementById("dsh-tavern-page-switch-hint");
-  assert.match(hint.textContent, /右击展开左栏/);
-  button.dispatchEvent({ type: "contextmenu", preventDefault() {}, stopPropagation() {} });
+  assert.match(hint.textContent, /左击展开左栏/);
+  assert.match(hint.textContent, /右击切换样式/);
+  button.click();
   assert.equal(collapsed, 1);
   assert.equal(service.getMode(), "tavern");
   assert.equal(hint.getAttribute("data-visible"), "false");
+  button.dispatchEvent({ type: "contextmenu", preventDefault() {}, stopPropagation() {} });
+  assert.equal(service.getMode(), "native");
 });
 

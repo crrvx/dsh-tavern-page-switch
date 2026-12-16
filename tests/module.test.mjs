@@ -127,7 +127,7 @@ test("client module degrades to an inert plugin when React is missing", async ()
   exportsObj.apply({});
 });
 
-test("right-click asks the host layout service to toggle the sidebar", async () => {
+test("left click asks the host layout service to toggle the sidebar and right click switches style", async () => {
   const source = await readFile(path.join(root, "lib", "client.js"), "utf8");
   const captured = {};
   const win = makeWindow();
@@ -151,15 +151,20 @@ test("right-click asks the host layout service to toggle the sidebar", async () 
   service.setAvailable(true);
   const entry = slots.entries("sidebar.footer.action")[0];
   const tree = entry.component({ wide: true });
+  tree.props.onClick();
+  assert.equal(toggled, 1);
+  assert.equal(service.getMode(), "tavern");
   let prevented = 0;
   tree.props.onContextMenu({ preventDefault() { prevented += 1; }, stopPropagation() {} });
   assert.equal(prevented, 1);
-  assert.equal(toggled, 1);
-  assert.equal(service.getMode(), "tavern");
+  assert.equal(service.getMode(), "native");
 
   ctx.get = () => null;
-  tree.props.onContextMenu({ preventDefault() {}, stopPropagation() {} });
+  const fallbackTree = entry.component({ wide: true });
+  fallbackTree.props.onClick();
   assert.equal(toggled, 1);
+  assert.equal(service.getMode(), "native");
+  fallbackTree.props.onContextMenu({ preventDefault() {}, stopPropagation() {} });
   assert.equal(service.getMode(), "tavern");
   ctx.cleanup();
 });

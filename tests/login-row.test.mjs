@@ -24,8 +24,9 @@ async function setup(options) {
   return { context, doc, win, service, row, slot, controller };
 }
 
-test("wide trigger row gets one switch at the row end and toggles both ways", async () => {
-  const { doc, service, row, slot, controller } = await setup();
+test("wide trigger row gets one switch at the row end, collapses on left click and switches on right click", async () => {
+  let collapsed = 0;
+  const { doc, service, row, slot, controller } = await setup({ onToggleCollapse: () => { collapsed += 1; } });
   const button = controller.getButton();
   assert.ok(button);
   assert.equal(button.parentNode, row);
@@ -37,13 +38,25 @@ test("wide trigger row gets one switch at the row end and toggles both ways", as
   assert.equal(button.children[1].textContent, "酒馆");
 
   button.click();
+  assert.equal(collapsed, 1);
+  assert.equal(service.getMode(), "tavern");
+
+  let prevented = 0;
+  let stopped = 0;
+  button.dispatchEvent({
+    type: "contextmenu",
+    preventDefault() { prevented += 1; },
+    stopPropagation() { stopped += 1; }
+  });
+  assert.equal(prevented, 1);
+  assert.equal(stopped, 1);
   assert.equal(service.getMode(), "native");
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
   assert.equal(button.children[1].textContent, "原生");
   assert.match(button.getAttribute("aria-label"), /原生/);
   assert.equal(button.getAttribute("title"), null, "no native title tooltip");
 
-  button.click();
+  button.dispatchEvent({ type: "contextmenu", preventDefault() {}, stopPropagation() {} });
   assert.equal(service.getMode(), "tavern");
   assert.equal(button.children[1].textContent, "酒馆");
 
@@ -125,15 +138,22 @@ test("measured row width is used when the account has no expanded marker", async
   assert.equal(controller.getButton(), null);
 });
 
-test("right click collapses the sidebar without changing the page mode", async () => {
+test("left click collapses the sidebar and right click switches style", async () => {
   let collapsed = 0;
   const { doc, service, controller } = await setup({ onToggleCollapse: () => { collapsed += 1; } });
   const button = controller.getButton();
   button.dispatchEvent({ type: "mouseenter" });
   const hint = doc.getElementById("dsh-tavern-page-switch-hint");
   assert.ok(hint);
-  assert.match(hint.textContent, /右击折叠左栏/);
+  assert.match(hint.textContent, /左击折叠左栏/);
+  assert.match(hint.textContent, /右击切换样式/);
   assert.equal(button.getAttribute("aria-describedby"), "dsh-tavern-page-switch-hint");
+
+  button.click();
+  assert.equal(collapsed, 1);
+  assert.equal(service.getMode(), "tavern");
+  assert.equal(hint.getAttribute("data-visible"), "false");
+  assert.equal(button.getAttribute("aria-describedby"), null);
 
   let prevented = 0;
   let stopped = 0;
@@ -142,12 +162,9 @@ test("right click collapses the sidebar without changing the page mode", async (
     preventDefault() { prevented += 1; },
     stopPropagation() { stopped += 1; }
   });
-  assert.equal(collapsed, 1);
+  assert.equal(service.getMode(), "native");
   assert.equal(prevented, 1);
   assert.equal(stopped, 1);
-  assert.equal(service.getMode(), "tavern");
-  assert.equal(hint.getAttribute("data-visible"), "false");
-  assert.equal(button.getAttribute("aria-describedby"), null);
   controller.dispose();
 });
 

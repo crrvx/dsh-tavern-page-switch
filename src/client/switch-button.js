@@ -5,8 +5,8 @@ function readTavernPageSwitchSnapshot(service) {
   var mode = snapshot && snapshot.mode === "native" ? "native" : "tavern";
   var native = mode === "native";
   var label = native
-    ? "当前“原生”，点击切换到“酒馆”"
-    : "当前“酒馆”，点击切换到“原生”";
+    ? "当前“原生”，右击切换到“酒馆”"
+    : "当前“酒馆”，右击切换到“原生”";
   var pageLabel = native ? "原生" : "酒馆";
   return {
     available: available,
@@ -68,12 +68,19 @@ function createTavernPageSwitchButton(service, options) {
       flashTavernPageSwitchHint(event && event.currentTarget, hintText);
     }
 
-    function onContextMenu(event) {
+    function onToggleCollapse() {
       if (typeof options.onToggleCollapse !== "function") return;
+      hideTavernPageSwitchHint();
+      options.onToggleCollapse();
+    }
+
+    function onContextMenu(event) {
       if (event && typeof event.preventDefault === "function") event.preventDefault();
       if (event && typeof event.stopPropagation === "function") event.stopPropagation();
       hideTavernPageSwitchHint();
-      options.onToggleCollapse();
+      var current = readTavernPageSwitchSnapshot(service);
+      if (!current.available) return;
+      service.setMode(current.native ? "tavern" : "native");
     }
 
     return h("button", {
@@ -82,9 +89,7 @@ function createTavernPageSwitchButton(service, options) {
       "aria-label": snapshot.label,
       "data-dsh-tavern-page-switch": snapshot.mode,
       "data-dsh-tavern-page-switch-surface": "footer",
-      onClick: function () {
-        service.setMode(snapshot.native ? "tavern" : "native");
-      },
+      onClick: onToggleCollapse,
       onMouseEnter: showHint,
       onMouseLeave: hideHint,
       onFocus: showHint,

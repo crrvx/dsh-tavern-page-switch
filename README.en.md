@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/preview.svg" width="640" alt="The account-row button swaps the Tavern page for the host native sidebar: left click switches style, right click collapses or expands, hover shows a hint">
+  <img src="docs/preview.svg" width="640" alt="The account-row button swaps the Tavern page for the host native sidebar: left click collapses or expands, right click switches style, hover shows a hint">
 </p>
 
 [中文](README.md) | English
@@ -34,9 +34,9 @@ This plugin adds a switch button at the right of the left sidebar's account row,
 
 - **Tavern mode** (default): Tavern page, brand and chrome; identical to not installing the plugin.
 - **Native mode**: host WorkspaceBrowser renders; the host brand replaces Tavern's when available; injected CSS overrides Tavern's host-chrome hiding.
-- **Account-row button**: in a wide sidebar it sits at the right of the account row and shows `左栏` plus the current page (`原生` or `酒馆`), matching the sidebar currently shown; clicking switches to the other. A collapsed sidebar moves it to the very bottom, while a missing account row falls back to the footer, where narrow sidebars show `⇄`.
-- **Right-click collapse/expand**: right-clicking asks the host layout service to collapse or expand the left sidebar without changing the current page style; without that service the click is ignored and a warning is logged once.
-- **Hover/swipe hint**: hovering or focusing shows `左击切换样式 · 右击折叠左栏` (`右击展开左栏` while collapsed); on touch devices an upward swipe on the button shows it for about 2.5 seconds.
+- **Account-row button**: in a wide sidebar it sits at the right of the account row and shows `左栏` plus the current page (`原生` or `酒馆`), matching the sidebar currently shown; left click collapses or expands the sidebar, right click switches to the other page. A collapsed sidebar moves it to the very bottom, while a missing account row falls back to the footer, where narrow sidebars show `⇄`.
+- **Left-click collapse/expand**: left-clicking asks the host layout service to collapse or expand the left sidebar without changing the current page style; without that service the click is ignored and a warning is logged once.
+- **Hover/swipe hint**: hovering or focusing shows `左击折叠左栏 · 右击切换样式` (`左击展开左栏 · 右击切换样式` while collapsed); on touch devices an upward swipe on the button shows it for about 2.5 seconds.
 - **Safe fallback**: if a page, the account row or the expected slot shape is missing, the button falls back to the footer and finally hides; Tavern is untouched.
 - **Persistence**: key `dsh-tavern-sidebar-style`, values `tavern` / `native`; storage events sync tabs.
 
@@ -47,7 +47,7 @@ This plugin adds a switch button at the right of the left sidebar's account row,
 
 ### Limits
 
-Only the left column changes; conversation and right panels keep running. Detection expects the host to declare `sidebar.workspaces.directoryFlow` and Tavern to declare `tavern.sidebar.chrome`. The account-row button relies on the host's `settings.launcher` slot and the account button's `data-collapsed` marker; the collapsed placement also relies on the footer slot. If either structure changes, the button falls back to the footer. Right-click collapse needs the host layout service `layout.toggleSidebar`; touch devices have no right click, so use the host's own collapse control. The host brand is replaced only on official DSH builds. Returning from native does not force-expand the column.
+Only the left column changes; conversation and right panels keep running. Detection expects the host to declare `sidebar.workspaces.directoryFlow` and Tavern to declare `tavern.sidebar.chrome`. The account-row button relies on the host's `settings.launcher` slot and the account button's `data-collapsed` marker; the collapsed placement also relies on the footer slot. If either structure changes, the button falls back to the footer. Left-click collapse needs the host layout service `layout.toggleSidebar`; touch devices have no right click, so the button cannot switch page style there. The host brand is replaced only on official DSH builds. Returning from native does not force-expand the column.
 
 ## Install
 
@@ -115,6 +115,6 @@ service.subscribe(fn);   // returns unsubscribe
 
 **0.1.x is not usable**: it depended on a Tavern seam patch. 0.2.x needs none. If the old patch was applied, restore the four Tavern files from its backup or reinstall Tavern.
 
-**Verification**: 49/49 plugin tests pass (including right-click collapse and hover/swipe hints); headless Chrome geometry checks cover the wide account row, collapsed bottom placement, missing-account-row fallback and hint placement.
+**Verification**: 49/49 plugin tests pass (including left-click collapse and hover/swipe hints); headless Chrome geometry checks cover the wide account row, collapsed bottom placement, missing-account-row fallback and hint placement.
 
 **License**: `AGPL-3.0-or-later`; full text in [LICENSE](LICENSE). Source: https://github.com/crrvx/dsh-tavern-page-switch. If you run a modified copy as a network service, keep its Corresponding Source available (AGPL §13). 0.2.0 and earlier were MIT; 0.2.1 and later are AGPL.

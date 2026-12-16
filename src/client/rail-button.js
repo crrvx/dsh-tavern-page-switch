@@ -37,19 +37,20 @@ function createTavernPageSwitchRailFooter(options) {
     element.setAttribute("aria-label", snapshot.label);
   }
 
-  function toggle() {
+  function handleClick() {
+    if (typeof options.onToggleCollapse !== "function") return;
+    if (hint && typeof hint.hide === "function") hint.hide();
+    options.onToggleCollapse();
+  }
+
+  function handleContextMenu(event) {
+    if (event && typeof event.preventDefault === "function") event.preventDefault();
+    if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+    if (hint && typeof hint.hide === "function") hint.hide();
     var snapshot = readSnapshot();
     if (!snapshot.available) return;
     service.setMode(snapshot.native ? "tavern" : "native");
     sync();
-  }
-
-  function handleContextMenu(event) {
-    if (typeof options.onToggleCollapse !== "function") return;
-    if (event && typeof event.preventDefault === "function") event.preventDefault();
-    if (event && typeof event.stopPropagation === "function") event.stopPropagation();
-    if (hint && typeof hint.hide === "function") hint.hide();
-    options.onToggleCollapse();
   }
 
   function createButton() {
@@ -62,7 +63,7 @@ function createTavernPageSwitchRailFooter(options) {
     valueNode.setAttribute("aria-hidden", "true");
     valueNode.textContent = "⇄";
     element.appendChild(valueNode);
-    element.addEventListener("click", toggle);
+    element.addEventListener("click", handleClick);
     element.addEventListener("contextmenu", handleContextMenu);
     hint = attachTavernPageSwitchHint(element, {
       document: doc,
