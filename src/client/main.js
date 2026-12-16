@@ -38,7 +38,7 @@ function applyTavernPageSwitch(ctx) {
     if (!layout || typeof layout.toggleSidebar !== "function") {
       if (!layoutWarningIssued) {
         layoutWarningIssued = true;
-        console.warn("[dsh-tavern-page-switch] layout.toggleSidebar is unavailable; right-click cannot toggle the sidebar");
+        console.warn("[dsh-tavern-page-switch] layout.toggleSidebar is unavailable; left-click cannot toggle the sidebar");
       }
       return;
     }
@@ -48,6 +48,7 @@ function applyTavernPageSwitch(ctx) {
   var SwitchButton = createTavernPageSwitchButton(service, { onToggleCollapse: toggleCollapse });
   var loginRow = null;
   var railFooter = null;
+  var mobileRow = null;
 
   function mountSwitch() {
     return slots.inject("sidebar.footer.action", function () {
@@ -89,6 +90,21 @@ function applyTavernPageSwitch(ctx) {
     }
   }
 
+  function mountMobileRow() {
+    if (typeof document === "undefined" || !document || !document.body) return null;
+    try {
+      return createTavernPageSwitchMobileRow({
+        document: document,
+        window: typeof window === "undefined" ? undefined : window,
+        service: service,
+        onToggleCollapse: toggleCollapse
+      });
+    } catch (error) {
+      console.warn("[dsh-tavern-page-switch] cannot mount the mobile-row switch", error);
+      return null;
+    }
+  }
+
   function releaseSwitch(release) {
     if (typeof release === "function") release();
     else if (release && typeof release.dispose === "function") release.dispose();
@@ -100,11 +116,14 @@ function applyTavernPageSwitch(ctx) {
       var release = mountSwitch();
       loginRow = mountLoginRow();
       railFooter = mountRailFooter();
+      mobileRow = mountMobileRow();
       return function () {
         if (loginRow && typeof loginRow.dispose === "function") loginRow.dispose();
         loginRow = null;
         if (railFooter && typeof railFooter.dispose === "function") railFooter.dispose();
         railFooter = null;
+        if (mobileRow && typeof mobileRow.dispose === "function") mobileRow.dispose();
+        mobileRow = null;
         releaseSwitch(release);
         shadow.dispose();
         removeStyles();
@@ -119,6 +138,7 @@ function applyTavernPageSwitch(ctx) {
     mountSwitch();
     loginRow = mountLoginRow();
     railFooter = mountRailFooter();
+    mobileRow = mountMobileRow();
   }
 }
 

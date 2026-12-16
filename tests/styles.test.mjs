@@ -86,6 +86,28 @@ test("footer structural overrides are gone and no other footer child is restyled
   assert.ok(!source.includes('[data-slot="sidebar.footer.action"] > *'), "must not restyle every footer child");
 });
 
+test("mobile drawer CSS puts the switch on the session-log row, right-aligned, and hides other surfaces", async () => {
+  const source = await readSource("styles.js");
+  const context = (await import("node:vm")).createContext({});
+  (await import("node:vm")).runInContext(source, context);
+  const css = context.TAVERN_PAGE_SWITCH_STYLES;
+  assert.match(css, /@media \(max-width: 1023px\) \{/);
+  assert.match(
+    css,
+    /body\.dsh-tavern-page-switch-mobile-row-active \[data-mobile-nav="drawer-actions"\] \{\n    display: flex !important;\n    flex: 1 1 auto !important;\n    width: 100% !important;\n    min-width: 0;\n    justify-content: flex-end;/
+  );
+  assert.match(
+    css,
+    /body\.dsh-tavern-page-switch-mobile-row-active \[data-mobile-nav="drawer-actions"\] > \.dsh-tavern-page-switch-mobile-button \{\n    flex: 0 0 auto !important;\n    margin-inline-start: auto !important;\n    min-width: 0 !important;\n    min-height: 34px;\n    padding: 0 12px !important;/
+  );
+  assert.ok(css.includes("body.dsh-tavern-page-switch-mobile-row-active .dsh-tavern-page-switch-login-button,"));
+  assert.ok(css.includes("body.dsh-tavern-page-switch-mobile-row-active .dsh-tavern-page-switch-rail-button,"));
+  assert.match(
+    css,
+    /body\.dsh-tavern-page-switch-mobile-row-active \[data-slot="sidebar\.footer\.action"\] \.dsh-tavern-page-switch-footer \{\n    display: none !important;/
+  );
+});
+
 test("hint tooltip floats above the button and stays out of the pointer path", async () => {
   const source = await readSource("styles.js");
   const context = (await import("node:vm")).createContext({});

@@ -9,6 +9,7 @@ import {
   fakeHostWorkspace,
   fakeTavernWorkspace,
   makeDocument,
+  makeDomDocument,
   makeReact,
   makeSlots,
   makeWindow
@@ -169,6 +170,47 @@ test("left click asks the host layout service to toggle the sidebar and right cl
   ctx.cleanup();
 });
 
+
+test("the client mounts the switch on the mobile drawer actions row", async () => {
+  const source = await readFile(path.join(root, "lib", "client.js"), "utf8");
+  const captured = {};
+  const win = makeWindow();
+  win.__ModuleLoader__ = { load(definition) { captured.definition = definition; } };
+  const doc = makeDomDocument();
+  const drawerActions = doc.createElement("div");
+  drawerActions.setAttribute("data-mobile-nav", "drawer-actions");
+  const sessionLog = doc.createElement("button");
+  sessionLog.setAttribute("data-mobile-nav", "session-log");
+  drawerActions.appendChild(sessionLog);
+  doc.body.appendChild(drawerActions);
+  const context = vm.createContext({ window: win, document: doc, console });
+  vm.runInContext(source, context);
+  const exportsObj = captured.definition.factory((name) => (name === "react" ? makeReact() : {}));
+  let toggled = 0;
+  const layout = { toggleSidebar() { toggled += 1; } };
+  const slots = slotsWithInject();
+  const ctx = {
+    provided: null,
+    cleanup: null,
+    effect(run) { this.cleanup = run(); },
+    provide(name, service) { this.provided = { name, service }; },
+    get(name) { return name === "layout" ? layout : null; },
+    slots
+  };
+  exportsObj.apply(ctx);
+  const service = ctx.provided.service;
+  service.setAvailable(true);
+  const button = drawerActions.querySelector('[data-dsh-tavern-page-switch-surface="mobile-row"]');
+  assert.ok(button);
+  assert.equal(drawerActions.children[drawerActions.children.length - 1], button);
+  assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-mobile-row-active"), true);
+  button.click();
+  assert.equal(toggled, 1);
+  service.setMode("native");
+  assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
+  ctx.cleanup();
+  assert.equal(drawerActions.querySelector('[data-dsh-tavern-page-switch-surface="mobile-row"]'), null);
+});
 
 test("package manifest and host entry expose the dsh bundle contract", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));

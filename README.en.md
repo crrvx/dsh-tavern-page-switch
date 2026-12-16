@@ -37,6 +37,7 @@ This plugin adds a switch button at the right of the left sidebar's account row,
 - **Account-row button**: in a wide sidebar it sits at the right of the account row and shows `左栏` plus the current page (`原生` or `酒馆`), matching the sidebar currently shown; left click collapses or expands the sidebar, right click switches to the other page. A collapsed sidebar moves it to the very bottom, while a missing account row falls back to the footer, where narrow sidebars show `⇄`.
 - **Left-click collapse/expand**: left-clicking asks the host layout service to collapse or expand the left sidebar without changing the current page style; without that service the click is ignored and a warning is logged once.
 - **Hover hint**: hovering or focusing shows `左击折叠左栏 · 右击切换样式` (`左击展开左栏 · 右击切换样式` while collapsed).
+- **Mobile adaptation**: when the mobile drawer footer row (`[data-mobile-nav="drawer-actions"]`, the same row as the session-log action) exists, the switch moves onto that row, right-aligned; on narrow screens the account-row, collapsed-rail and footer buttons stay hidden.
 - **Safe fallback**: if a page, the account row or the expected slot shape is missing, the button falls back to the footer and finally hides; Tavern is untouched.
 - **Persistence**: key `dsh-tavern-sidebar-style`, values `tavern` / `native`; storage events sync tabs.
 
@@ -47,7 +48,7 @@ This plugin adds a switch button at the right of the left sidebar's account row,
 
 ### Limits
 
-Only the left column changes; conversation and right panels keep running. Detection expects the host to declare `sidebar.workspaces.directoryFlow` and Tavern to declare `tavern.sidebar.chrome`. The account-row button relies on the host's `settings.launcher` slot and the account button's `data-collapsed` marker; the collapsed placement also relies on the footer slot. If either structure changes, the button falls back to the footer. Left-click collapse needs the host layout service `layout.toggleSidebar`; touch devices have no right click, so the button cannot switch page style there. The host brand is replaced only on official DSH builds. Returning from native does not force-expand the column.
+Only the left column changes; conversation and right panels keep running. Detection expects the host to declare `sidebar.workspaces.directoryFlow` and Tavern to declare `tavern.sidebar.chrome`. The account-row button relies on the host's `settings.launcher` slot and the account button's `data-collapsed` marker; the collapsed placement also relies on the footer slot. If either structure changes, the button falls back to the footer. Left-click collapse needs the host layout service `layout.toggleSidebar`; touch devices have no right click, so the button cannot switch page style there. The mobile placement relies on the mobile plugin's `[data-mobile-nav="drawer-actions"]` marker. The host brand is replaced only on official DSH builds. Returning from native does not force-expand the column.
 
 ## Install
 
@@ -95,7 +96,7 @@ Keep existing bundles and append only this one. A page refresh alone does not lo
 ```sh
 node build.mjs          # rebuild lib/client.js
 node build.mjs --check  # fail if stale
-node --test tests/      # 49 tests
+node --test tests/      # 55 tests
 ```
 
 `lib/client.js` is generated. Source lives in `src/client/` (`core`, `shadow`, `hint`, `switch-button`, `login-row`, `rail-button`, `styles`, `main`); `build.mjs` wraps it in the DSH module loader.
@@ -115,6 +116,6 @@ service.subscribe(fn);   // returns unsubscribe
 
 **0.1.x is not usable**: it depended on a Tavern seam patch. 0.2.x needs none. If the old patch was applied, restore the four Tavern files from its backup or reinstall Tavern.
 
-**Verification**: 49/49 plugin tests pass (including left-click collapse and hover hints); headless Chrome geometry checks cover the wide account row, collapsed bottom placement, missing-account-row fallback and hint placement.
+**Verification**: 55/55 plugin tests pass (including left-click collapse, hover hints and mobile drawer-footer placement); headless Chrome geometry checks cover the wide account row, collapsed bottom placement, missing-account-row fallback and hint placement.
 
 **License**: `AGPL-3.0-or-later`; full text in [LICENSE](LICENSE). Source: https://github.com/crrvx/dsh-tavern-page-switch. If you run a modified copy as a network service, keep its Corresponding Source available (AGPL §13). 0.2.0 and earlier were MIT; 0.2.1 and later are AGPL.

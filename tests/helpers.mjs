@@ -321,14 +321,17 @@ export async function loadClientContext(options) {
   const doc = options.doc || makeDocument();
   const context = vm.createContext({ window: win, document: doc, console });
   vm.runInContext(await readSource("core.js"), context);
-  if (options.hint || options.button || options.loginRow || options.railFooter) {
+  if (options.hint || options.button || options.loginRow || options.mobileRow || options.railFooter) {
     vm.runInContext(await readSource("hint.js"), context);
   }
-  if (options.button || options.loginRow || options.railFooter) {
+  if (options.button || options.loginRow || options.mobileRow || options.railFooter) {
     vm.runInContext(await readSource("switch-button.js"), context);
   }
-  if (options.loginRow || options.railFooter) {
+  if (options.loginRow || options.mobileRow || options.railFooter) {
     vm.runInContext(await readSource("login-row.js"), context);
+  }
+  if (options.mobileRow) {
+    vm.runInContext(await readSource("mobile-row.js"), context);
   }
   if (options.railFooter) {
     vm.runInContext(await readSource("rail-button.js"), context);

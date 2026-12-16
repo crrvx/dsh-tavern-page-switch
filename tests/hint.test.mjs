@@ -13,22 +13,22 @@ test("one hint node follows the active button and hides again", async () => {
   const doc = makeDomDocument();
   const context = await loadClientContext({ doc, hint: true });
   const button = makeButton(doc);
-  context.showTavernPageSwitchHint(button, "左击切换样式 · 右击折叠左栏");
+  context.showTavernPageSwitchHint(button, "左击折叠左栏 · 右击切换样式");
   const hint = doc.getElementById("dsh-tavern-page-switch-hint");
   assert.ok(hint);
   assert.equal(hint.getAttribute("role"), "tooltip");
   assert.equal(hint.getAttribute("data-visible"), "true");
   assert.equal(hint.getAttribute("aria-hidden"), "false");
-  assert.equal(hint.textContent, "左击切换样式 · 右击折叠左栏");
+  assert.equal(hint.textContent, "左击折叠左栏 · 右击切换样式");
   assert.equal(button.getAttribute("aria-describedby"), "dsh-tavern-page-switch-hint");
   assert.equal(doc.querySelectorAll("[data-dsh-tavern-page-switch-hint]").length, 1);
 
   const other = makeButton(doc);
-  context.showTavernPageSwitchHint(other, "左击切换样式 · 右击展开左栏");
+  context.showTavernPageSwitchHint(other, "左击展开左栏 · 右击切换样式");
   assert.equal(doc.querySelectorAll("[data-dsh-tavern-page-switch-hint]").length, 1);
   assert.equal(button.getAttribute("aria-describedby"), null);
   assert.equal(other.getAttribute("aria-describedby"), "dsh-tavern-page-switch-hint");
-  assert.match(hint.textContent, /展开左栏/);
+  assert.match(hint.textContent, /左击展开左栏/);
 
   context.hideTavernPageSwitchHint();
   assert.equal(hint.getAttribute("data-visible"), "false");
