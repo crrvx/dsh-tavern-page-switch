@@ -63,7 +63,9 @@ test("wide button shows the current page and switches style on right click", asy
   assert.equal(tavernTree.props["data-dsh-tavern-page-switch"], "tavern");
   const tavernChildren = childrenOf(tavernTree);
   assert.equal(tavernChildren.length, 2);
-  assert.equal(tavernChildren[0].props.children, "左栏");
+  assert.equal(tavernChildren[0].type, "svg");
+  assert.equal(tavernChildren[0].props["data-icon"], "dsw-icon-panel-left-outline-regular");
+  assert.equal(tavernChildren[0].props.children.props.href, "#dsw-icon-panel-left-outline-regular");
   assert.equal(tavernChildren[1].props.children, "酒馆");
 
   tavernTree.props.onClick();

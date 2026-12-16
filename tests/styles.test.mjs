@@ -55,6 +55,7 @@ test("login row CSS makes the switch compact and hides the footer fallback", asy
     /body\.dsh-tavern-page-switch-login-row-active \[data-slot="settings\.launcher"\] \{\n  flex: 1 1 auto;\n  min-width: 0;/
   );
   assert.match(css, /\.dsh-tavern-page-switch-login-button \{\n  margin-inline-start: auto;\n  flex: 0 0 auto;/);
+  assert.match(css, /\.dsh-tavern-page-switch-button \.dsh-tavern-page-switch-native-icon \{\n  display: block;\n  flex: 0 0 auto;\n  width: 16px;\n  height: 16px;/);
   assert.match(css, /width: auto !important/);
   assert.match(css, /min-width: 28px !important/);
   assert.match(css, /justify-self: end !important/);

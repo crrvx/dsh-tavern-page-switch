@@ -36,7 +36,7 @@ function createTavernPageSwitchLoginRow(options) {
   var win = options.window || (doc && doc.defaultView);
   var service = options.service;
   var button = null;
-  var labelNode = null;
+  var iconNode = null;
   var valueNode = null;
   var active = false;
   var disposed = false;
@@ -63,7 +63,6 @@ function createTavernPageSwitchLoginRow(options) {
   function applySnapshot(element, snapshot) {
     element.setAttribute("data-dsh-tavern-page-switch", snapshot.mode);
     element.setAttribute("aria-label", snapshot.label);
-    setTavernPageSwitchText(labelNode, snapshot.wideLabel);
     setTavernPageSwitchText(valueNode, snapshot.pageLabel);
   }
 
@@ -88,12 +87,11 @@ function createTavernPageSwitchLoginRow(options) {
     element.type = "button";
     element.className = "dsh-tavern-page-switch-button " + TAVERN_PAGE_SWITCH_LOGIN_BUTTON_CLASS;
     element.setAttribute("data-dsh-tavern-page-switch-surface", "login-row");
-    labelNode = doc.createElement("span");
-    labelNode.className = "dsh-tavern-page-switch-button-label";
+    iconNode = createTavernPageSwitchNativeIcon(doc);
     valueNode = doc.createElement("span");
     valueNode.className = "dsh-tavern-page-switch-button-value";
     valueNode.setAttribute("aria-hidden", "true");
-    element.appendChild(labelNode);
+    element.appendChild(iconNode);
     element.appendChild(valueNode);
     element.addEventListener("click", handleClick);
     element.addEventListener("contextmenu", handleContextMenu);
@@ -110,7 +108,7 @@ function createTavernPageSwitchLoginRow(options) {
     hint = null;
     if (button && button.parentNode) button.parentNode.removeChild(button);
     button = null;
-    labelNode = null;
+    iconNode = null;
     valueNode = null;
     setActive(false);
   }

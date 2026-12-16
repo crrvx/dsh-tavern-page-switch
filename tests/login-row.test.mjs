@@ -34,7 +34,9 @@ test("wide trigger row gets one switch at the row end, collapses on left click a
   assert.equal(button.getAttribute("data-dsh-tavern-page-switch-surface"), "login-row");
   assert.match(button.className, /dsh-tavern-page-switch-login-button/);
   assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-login-row-active"), true);
-  assert.equal(button.children[0].textContent, "左栏");
+  assert.equal(button.children[0].tagName, "SVG");
+  assert.equal(button.children[0].getAttribute("data-icon"), "dsw-icon-panel-left-outline-regular");
+  assert.equal(button.children[0].children[0].getAttribute("href"), "#dsw-icon-panel-left-outline-regular");
   assert.equal(button.children[1].textContent, "酒馆");
 
   button.click();

@@ -18,6 +18,32 @@ function readTavernPageSwitchSnapshot(service) {
   };
 }
 
+var TAVERN_PAGE_SWITCH_NATIVE_ICON_ID = "dsw-icon-panel-left-outline-regular";
+
+function createTavernPageSwitchNativeIcon(doc) {
+  var namespace = "http://www.w3.org/2000/svg";
+  var svg = doc && typeof doc.createElementNS === "function" ? doc.createElementNS(namespace, "svg") : doc.createElement("svg");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("class", "dsh-tavern-page-switch-native-icon");
+  svg.setAttribute("data-icon", TAVERN_PAGE_SWITCH_NATIVE_ICON_ID);
+  svg.setAttribute("aria-hidden", "true");
+  var use = doc && typeof doc.createElementNS === "function" ? doc.createElementNS(namespace, "use") : doc.createElement("use");
+  use.setAttribute("href", "#" + TAVERN_PAGE_SWITCH_NATIVE_ICON_ID);
+  svg.appendChild(use);
+  return svg;
+}
+
+function renderTavernPageSwitchNativeIcon() {
+  return h("svg", {
+    width: 16,
+    height: 16,
+    className: "dsh-tavern-page-switch-native-icon",
+    "data-icon": TAVERN_PAGE_SWITCH_NATIVE_ICON_ID,
+    "aria-hidden": "true"
+  }, h("use", { href: "#" + TAVERN_PAGE_SWITCH_NATIVE_ICON_ID }));
+}
+
 function createTavernPageSwitchButton(service, options) {
   options = options || {};
   function readSnapshot() {
@@ -83,7 +109,7 @@ function createTavernPageSwitchButton(service, options) {
       onBlur: hideHint,
       onContextMenu: onContextMenu
     },
-      wide ? h("span", { className: "dsh-tavern-page-switch-button-label" }, snapshot.wideLabel) : null,
+      wide ? renderTavernPageSwitchNativeIcon() : null,
       h("span", { className: "dsh-tavern-page-switch-button-value", "aria-hidden": "true" }, wide ? snapshot.pageLabel : "⇄")
     );
   }
