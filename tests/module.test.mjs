@@ -215,7 +215,7 @@ test("the client has no mobile bottom switch and long press switches style via t
   }
   win.dispatchEvent(touchEvent("pointerdown"));
   assert.equal(service.getMode(), "tavern");
-  win.advanceTime(499);
+  win.advanceTime(399);
   assert.equal(service.getMode(), "tavern");
   win.advanceTime(1);
   assert.equal(service.getMode(), "native");

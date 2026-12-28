@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 var TAVERN_PAGE_SWITCH_LONG_PRESS_SELECTORS = [".dsh-tavern-side-collapse", "[data-sidebar-toggle]"];
-var TAVERN_PAGE_SWITCH_LONG_PRESS_DELAY = 500;
+var TAVERN_PAGE_SWITCH_LONG_PRESS_DELAY = 400;
 var TAVERN_PAGE_SWITCH_LONG_PRESS_SLOP = 10;
 var TAVERN_PAGE_SWITCH_TOUCH_SLOP = 24;
 var TAVERN_PAGE_SWITCH_CLICK_MUTE_MS = 800;
 var TAVERN_PAGE_SWITCH_CONTEXT_MENU_MUTE_MS = 1500;
+var TAVERN_PAGE_SWITCH_NOTICE_MS = 1800;
 
 function findTavernPageSwitchLongPressTarget(node) {
   if (!node) return null;
@@ -46,6 +47,8 @@ function createTavernPageSwitchLongPress(options) {
   var contextMenuGuardUntil = 0;
   var contextMenuTarget = null;
   var gestureSwitched = false;
+  var notice = null;
+  var noticeTimer = null;
 
   function readSnapshot() {
     var snapshot = service && typeof service.getSnapshot === "function" ? service.getSnapshot() : null;
@@ -114,6 +117,28 @@ function createTavernPageSwitchLongPress(options) {
     }, TAVERN_PAGE_SWITCH_CLICK_MUTE_MS);
   }
 
+  function showSwitchUnavailable() {
+    if (!doc || !doc.body || typeof doc.createElement !== "function") return;
+    if (!notice) {
+      notice = doc.createElement("div");
+      notice.id = "dsh-tavern-page-switch-notice";
+      notice.className = "dsh-tavern-page-switch-notice";
+      if (typeof notice.setAttribute === "function") {
+        notice.setAttribute("role", "status");
+        notice.setAttribute("aria-live", "polite");
+        notice.setAttribute("data-visible", "false");
+      }
+      doc.body.appendChild(notice);
+    }
+    notice.textContent = "当前无法切换样式";
+    if (typeof notice.setAttribute === "function") notice.setAttribute("data-visible", "true");
+    if (noticeTimer !== null) unschedule(noticeTimer);
+    noticeTimer = schedule(function () {
+      noticeTimer = null;
+      if (notice && typeof notice.setAttribute === "function") notice.setAttribute("data-visible", "false");
+    }, TAVERN_PAGE_SWITCH_NOTICE_MS);
+  }
+
   function switchStyle() {
     var snapshot = readSnapshot();
     if (!snapshot.available) return false;
@@ -127,7 +152,13 @@ function createTavernPageSwitchLongPress(options) {
     if (!press || press.triggered) return;
     press.triggered = true;
     clearPressTimer(press);
-    switchStyle();
+    if (activePress === press) activePress = null;
+    if (!switchStyle()) {
+      if (typeof console !== "undefined" && console.warn) {
+        console.warn("[dsh-tavern-page-switch] long press cannot switch style: sidebar entries are unavailable");
+      }
+      showSwitchUnavailable();
+    }
   }
 
   function findTouch(list, id) {
@@ -139,15 +170,6 @@ function createTavernPageSwitchLongPress(options) {
   }
 
   function startPress(source, id, pointerType, target, x, y) {
-    if (activePress && (activePress.source !== source || activePress.id !== id)) {
-      cancelActivePress();
-      suppressClick = false;
-      clearSuppressClickTimer();
-      contextMenuGuardUntil = readNow() + TAVERN_PAGE_SWITCH_CONTEXT_MENU_MUTE_MS;
-      contextMenuTarget = null;
-      gestureSwitched = false;
-      return;
-    }
     cancelActivePress();
     suppressClick = false;
     clearSuppressClickTimer();
@@ -189,11 +211,6 @@ function createTavernPageSwitchLongPress(options) {
       clearGestureState();
       return;
     }
-    var snapshot = readSnapshot();
-    if (!snapshot.available) {
-      clearGestureState();
-      return;
-    }
     startPress(
       "pointer",
       event.pointerId,
@@ -216,45 +233,29 @@ function createTavernPageSwitchLongPress(options) {
     }
   }
 
-  function onPointerEnd(event, canceled) {
+  function onPointerUp(event) {
     if (!event || !activePress || activePress.source !== "pointer" || event.pointerId !== activePress.id) return;
     var press = activePress;
     clearPressTimer(press);
     activePress = null;
-    if (!canceled && !press.triggered && !press.moved && readNow() - press.startedAt >= TAVERN_PAGE_SWITCH_LONG_PRESS_DELAY) {
+    if (!press.triggered && !press.moved && readNow() - press.startedAt >= TAVERN_PAGE_SWITCH_LONG_PRESS_DELAY) {
       triggerPress(press);
-    }
-    if (!press.triggered) {
-      suppressClick = false;
       return;
     }
-    if (canceled) {
-      muteFollowingClick();
-      return;
-    }
-    muteFollowingClick();
-  }
-
-  function onPointerUp(event) {
-    onPointerEnd(event, false);
-  }
-
-  function onPointerCancel(event) {
-    onPointerEnd(event, true);
+    if (!press.triggered) suppressClick = false;
   }
 
   function onTouchStart(event) {
     if (!event) return;
     var changed = event.changedTouches;
     if (!changed || changed.length !== 1) return;
+    if (event.touches && event.touches.length > 1) {
+      cancelActivePress();
+      return;
+    }
     var touch = changed[0];
     var target = findTavernPageSwitchLongPressTarget(event.target);
     if (!target) {
-      clearGestureState();
-      return;
-    }
-    var snapshot = readSnapshot();
-    if (!snapshot.available) {
       clearGestureState();
       return;
     }
@@ -285,27 +286,24 @@ function createTavernPageSwitchLongPress(options) {
     }
   }
 
-  function onTouchEnd(event, canceled) {
+  function onTouchEnd(event) {
     if (!event || !activePress || activePress.source !== "touch") return;
     var ended = findTouch(event.changedTouches, activePress.id)
-      || (canceled && !findTouch(event.touches, activePress.id));
+      || (event.touches && event.touches.length === 0);
     if (!ended) return;
     var press = activePress;
     clearPressTimer(press);
     activePress = null;
-    if (!canceled && !press.triggered && !press.moved && readNow() - press.startedAt >= TAVERN_PAGE_SWITCH_LONG_PRESS_DELAY) {
+    if (!press.triggered && !press.moved && readNow() - press.startedAt >= TAVERN_PAGE_SWITCH_LONG_PRESS_DELAY) {
       triggerPress(press);
+      return;
     }
     if (!press.triggered) {
       suppressClick = false;
       return;
     }
     muteFollowingClick();
-    if (!canceled && event.cancelable) event.preventDefault();
-  }
-
-  function onTouchCancel(event) {
-    onTouchEnd(event, true);
+    if (event.cancelable) event.preventDefault();
   }
 
   function onClick(event) {
@@ -333,16 +331,20 @@ function createTavernPageSwitchLongPress(options) {
     ["pointerdown", onPointerDown, true],
     ["pointermove", onPointerMove, true],
     ["pointerup", onPointerUp, true],
-    ["pointercancel", onPointerCancel, true],
     ["click", onClick, true],
     ["contextmenu", onContextMenu, true]
   ];
+  // A long press still starts when the pages are unavailable: the timer then
+  // reports "cannot switch" on screen instead of silently doing nothing.
+  // pointercancel/touchcancel are deliberately ignored: Android WebView and host
+  // apps cancel a still-held touch when the system long-press or a native gesture
+  // takes over. The timer must keep running in that case; a real end before the
+  // threshold still cancels the press, and movement past the slop still aborts it.
   if (nativeTouch) {
     handlers.push(
       ["touchstart", onTouchStart, { capture: true, passive: true }],
       ["touchmove", onTouchMove, { capture: true, passive: false }],
-      ["touchend", onTouchEnd, { capture: true, passive: false }],
-      ["touchcancel", onTouchCancel, { capture: true, passive: true }]
+      ["touchend", onTouchEnd, { capture: true, passive: false }]
     );
   }
 
@@ -358,6 +360,14 @@ function createTavernPageSwitchLongPress(options) {
     if (disposed) return;
     disposed = true;
     clearGestureState();
+    if (noticeTimer !== null) {
+      unschedule(noticeTimer);
+      noticeTimer = null;
+    }
+    if (notice && notice.parentNode && typeof notice.parentNode.removeChild === "function") {
+      try { notice.parentNode.removeChild(notice); } catch (error) {}
+    }
+    notice = null;
     if (started) {
       for (var index = 0; index < handlers.length; index += 1) {
         host.removeEventListener(handlers[index][0], handlers[index][1], handlers[index][2]);

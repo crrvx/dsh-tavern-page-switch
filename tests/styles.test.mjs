@@ -107,10 +107,21 @@ test("collapse toggles keep a touch long press from being claimed by the browser
   (await import("node:vm")).runInContext(source, context);
   const css = context.TAVERN_PAGE_SWITCH_STYLES;
   assert.ok(css.includes(".dsh-tavern-side-collapse,\n[data-sidebar-toggle] {"));
+  assert.ok(css.includes(".dsh-tavern-side-collapse *,\n[data-sidebar-toggle] * {"));
   assert.match(css, /-webkit-touch-callout: none;/);
   assert.match(css, /-webkit-user-select: none;/);
   assert.match(css, /user-select: none;/);
   assert.match(css, /touch-action: none !important;/);
+});
+
+test("long press failure notice floats above the page without catching touches", async () => {
+  const source = await readSource("styles.js");
+  const context = (await import("node:vm")).createContext({});
+  (await import("node:vm")).runInContext(source, context);
+  const css = context.TAVERN_PAGE_SWITCH_STYLES;
+  assert.match(css, /\.dsh-tavern-page-switch-notice \{\n  position: fixed;/);
+  assert.match(css, /pointer-events: none;/);
+  assert.match(css, /\.dsh-tavern-page-switch-notice\[data-visible="true"\] \{/);
 });
 
 test("hint tooltip floats above the button and stays out of the pointer path", async () => {

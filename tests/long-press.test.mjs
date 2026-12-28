@@ -81,7 +81,7 @@ test("long press on a child of the mobile collapse button switches style and swa
   const child = env.doc.createElement("span");
   env.button.appendChild(child);
   env.win.dispatchEvent(touchEvent("pointerdown", child));
-  env.win.advanceTime(499);
+  env.win.advanceTime(399);
   assert.equal(env.service.getMode(), "tavern");
   env.win.advanceTime(1);
   assert.equal(env.service.getMode(), "native");
@@ -128,12 +128,29 @@ test("moving the finger cancels the long press", async (t) => {
   assert.equal(click.defaultPrevented, false);
 });
 
-test("pointercancel aborts the press without switching or muting the click", async (t) => {
+test("pointercancel does not abort a still-held press", async (t) => {
   const env = await setup();
   cleanup(t, env);
   env.win.dispatchEvent(touchEvent("pointerdown", env.button));
   env.win.advanceTime(300);
   env.win.dispatchEvent(touchEvent("pointercancel", env.button));
+  env.win.advanceTime(100);
+  assert.equal(env.service.getMode(), "native");
+  env.win.advanceTime(1000);
+  assert.equal(env.service.getMode(), "native");
+  const click = touchEvent("click", env.button);
+  env.win.dispatchEvent(click);
+  assert.equal(click.defaultPrevented, true);
+});
+
+test("a cancel followed by an early release still counts as a tap", async (t) => {
+  const env = await setup();
+  cleanup(t, env);
+  env.win.dispatchEvent(touchEvent("pointerdown", env.button));
+  env.win.advanceTime(100);
+  env.win.dispatchEvent(touchEvent("pointercancel", env.button));
+  env.win.advanceTime(100);
+  env.win.dispatchEvent(touchEvent("pointerup", env.button));
   env.win.advanceTime(1000);
   assert.equal(env.service.getMode(), "tavern");
   const click = touchEvent("click", env.button);
@@ -169,16 +186,20 @@ test("mouse presses and right clicks keep their existing behavior", async (t) =>
   assert.equal(menu.propagationStopped, false);
 });
 
-test("an unavailable page ignores touch long presses", async (t) => {
+test("an unavailable page reports the failed switch on long press", async (t) => {
   const env = await setup({ mode: "native" });
   cleanup(t, env);
   env.service.setAvailable(false);
   env.win.dispatchEvent(touchEvent("pointerdown", env.button));
   env.win.advanceTime(1000);
   assert.equal(env.service.getMode(), "native");
+  const notice = env.doc.getElementById("dsh-tavern-page-switch-notice");
+  assert.ok(notice);
+  assert.equal(notice.textContent, "当前无法切换样式");
+  assert.equal(notice.getAttribute("data-visible"), "true");
   const menu = touchEvent("contextmenu", env.button);
   env.win.dispatchEvent(menu);
-  assert.equal(menu.defaultPrevented, false);
+  assert.equal(menu.defaultPrevented, true);
 });
 
 test("a context menu after an aborted touch sequence still switches once and mutes the click", async (t) => {
@@ -227,7 +248,6 @@ test("native touch long press survives a pointercancel on a touch-capable device
   assert.equal(env.service.getMode(), "tavern");
   const end = nativeTouchEvent("touchend", env.button, { touches: [] });
   env.win.dispatchEvent(end);
-  assert.equal(end.defaultPrevented, true);
   const click = touchEvent("click", env.button);
   env.win.dispatchEvent(click);
   assert.equal(click.defaultPrevented, true);
@@ -280,17 +300,42 @@ test("native touch contextmenu before the timer switches once and does not fire 
   env.win.dispatchEvent(nativeTouchEvent("touchend", env.button, { touches: [] }));
 });
 
-test("native touchcancel aborts the press without switching", async (t) => {
+test("native touchcancel does not abort a still-held press", async (t) => {
   const env = await setup({ touch: true });
   cleanup(t, env);
   env.win.dispatchEvent(nativeTouchEvent("touchstart", env.button));
   env.win.advanceTime(300);
   env.win.dispatchEvent(nativeTouchEvent("touchcancel", env.button, { touches: [] }));
+  env.win.advanceTime(100);
+  assert.equal(env.service.getMode(), "native");
   env.win.advanceTime(1000);
-  assert.equal(env.service.getMode(), "tavern");
+  assert.equal(env.service.getMode(), "native");
   const click = touchEvent("click", env.button);
   env.win.dispatchEvent(click);
-  assert.equal(click.defaultPrevented, false);
+  assert.equal(click.defaultPrevented, true);
+});
+
+test("native touchcancel followed by an early release does not switch", async (t) => {
+  const env = await setup({ touch: true });
+  cleanup(t, env);
+  env.win.dispatchEvent(nativeTouchEvent("touchstart", env.button));
+  env.win.advanceTime(100);
+  env.win.dispatchEvent(nativeTouchEvent("touchcancel", env.button, { touches: [] }));
+  env.win.advanceTime(100);
+  env.win.dispatchEvent(nativeTouchEvent("touchend", env.button, { touches: [] }));
+  env.win.advanceTime(1000);
+  assert.equal(env.service.getMode(), "tavern");
+});
+
+test("a new touch after a canceled press still starts a fresh long press", async (t) => {
+  const env = await setup({ touch: true });
+  cleanup(t, env);
+  env.win.dispatchEvent(nativeTouchEvent("touchstart", env.button, { touch: { identifier: 1 } }));
+  env.win.advanceTime(100);
+  env.win.dispatchEvent(nativeTouchEvent("touchcancel", env.button, { touches: [] }));
+  env.win.dispatchEvent(nativeTouchEvent("touchstart", env.button, { touch: { identifier: 2 } }));
+  env.win.advanceTime(400);
+  assert.equal(env.service.getMode(), "native");
 });
 
 test("dispose detaches the window listeners and cancels a pending press", async (t) => {
