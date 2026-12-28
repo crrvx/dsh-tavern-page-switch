@@ -20,19 +20,35 @@
 
 A client plugin that switches the Tavern left sidebar to the native DeepSeek Harness sidebar and back, without changing, patching or rebuilding Tavern.
 
+## Why this plugin
+
+The host's native left sidebar can hold many plugin entries: some are shortcuts, and some are the only entry point. Switch to the native style to use them, then switch back to Tavern when you are done.
+
+<p align="center">
+  <img src="./dist/dsh.left.native.png" width="260" alt="Host native left sidebar: multiple plugin entries, which may be shortcuts or the only entry">
+</p>
+
+## Preview
+
+Desktop: the left-sidebar button shows the current page (`酒馆` / `原生`), hover shows the hint, left click collapses or expands, right click switches the style.
+
+<p align="center">
+  <img src="./dist/switch.desktop.png" width="720" alt="Desktop Tavern left sidebar: bottom button shows 酒馆, hover hint reads 左击折叠左栏 · 右击切换样式, top native collapse button and bottom button highlighted">
+</p>
+
 ## Features
 
 - **Left sidebar button**:
-  - Buttons: the top native collapse button and the new bottom button (`原生` / `酒馆`);
-  - Actions: left click collapses or expands the left sidebar, right click switches the left-sidebar style;
+  - Buttons: the top native collapse button and the new bottom button (`原生` / `酒馆`); the bottom button is not shown on mobile;
+  - Actions: left click collapses or expands the left sidebar, right click switches the left-sidebar style; on mobile a tap on 收起 still collapses the sidebar and a long press switches the style;
   - Hint: hover or focus shows the hint.
-- **dsh-web-mobile adaptation**: under the dsh-web-mobile layout, the bottom button only switches the left-sidebar style on click; it prefers the Tavern mobile sidebar bottom action row, falling back to the drawer footer; the left-sidebar, rail and footer buttons are hidden on narrow screens.
+- **dsh-web-mobile adaptation**: on mobile the left-sidebar, rail and footer buttons are hidden; a tap on Tavern's 收起 collapses the sidebar as before, and a long press switches between Tavern and native styles; in the native style a long press on the host sidebar collapse button switches back.
 - **Tavern / native style**: Tavern style by default; switching shows the host native sidebar. State is stored in `localStorage` and synced across tabs.
 - **Safe fallback**: if a page or slot is missing the button falls back to the footer or hides; only the left column changes, conversation and right panels keep running.
 
 ## Install
 
-### Marketplace (recommended)
+### dsh-tavern plugins (recommended)
 
 1. Open Tavern settings -> Tavern plugins.
 2. Paste `https://github.com/crrvx/dsh-tavern-page-switch` and install.
@@ -62,13 +78,11 @@ Keep existing bundles and append only this one.
 ```sh
 node build.mjs          # rebuild lib/client.js
 node build.mjs --check  # fail if stale
-node --test tests/      # 60 tests
+node --test tests/      # 72 tests
 ```
 
 `lib/client.js` is generated; source lives in `src/client/`.
 
-## Limits
+## License
 
-Only the left column changes; it relies on the host `sidebar.workspaces`, Tavern `tavern.sidebar.chrome` and related slot structures. Left-click collapse needs `layout.toggleSidebar`; touch devices have no right click; dsh-web-mobile placement relies on dsh-web-mobile and the Tavern mobile sidebar structure.
-
-**License**: `AGPL-3.0-or-later`, see [LICENSE](LICENSE). 0.2.0 and earlier were MIT; 0.2.1 and later are AGPL.
+`AGPL-3.0-or-later`, see [LICENSE](LICENSE). 0.2.0 and earlier were MIT; 0.2.1 and later are AGPL.

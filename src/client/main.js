@@ -48,8 +48,8 @@ function applyTavernPageSwitch(ctx) {
   var SwitchButton = createTavernPageSwitchButton(service, { onToggleCollapse: toggleCollapse });
   var loginRow = null;
   var railFooter = null;
-  var mobileRow = null;
   var nativeToggle = null;
+  var longPress = null;
 
   function mountSwitch() {
     return slots.inject("sidebar.footer.action", function () {
@@ -91,21 +91,6 @@ function applyTavernPageSwitch(ctx) {
     }
   }
 
-  function mountMobileRow() {
-    if (typeof document === "undefined" || !document || !document.body) return null;
-    try {
-      return createTavernPageSwitchMobileRow({
-        document: document,
-        window: typeof window === "undefined" ? undefined : window,
-        service: service,
-        onToggleCollapse: toggleCollapse
-      });
-    } catch (error) {
-      console.warn("[dsh-tavern-page-switch] cannot mount the mobile-row switch", error);
-      return null;
-    }
-  }
-
   function mountNativeToggle() {
     if (typeof document === "undefined" || !document || !document.body) return null;
     try {
@@ -116,6 +101,20 @@ function applyTavernPageSwitch(ctx) {
       });
     } catch (error) {
       console.warn("[dsh-tavern-page-switch] cannot watch the host sidebar toggle", error);
+      return null;
+    }
+  }
+
+  function mountLongPress() {
+    if (typeof document === "undefined" || !document || !document.body) return null;
+    try {
+      return createTavernPageSwitchLongPress({
+        document: document,
+        window: typeof window === "undefined" ? undefined : window,
+        service: service
+      });
+    } catch (error) {
+      console.warn("[dsh-tavern-page-switch] cannot watch long press on the sidebar toggles", error);
       return null;
     }
   }
@@ -131,17 +130,17 @@ function applyTavernPageSwitch(ctx) {
       var release = mountSwitch();
       loginRow = mountLoginRow();
       railFooter = mountRailFooter();
-      mobileRow = mountMobileRow();
       nativeToggle = mountNativeToggle();
+      longPress = mountLongPress();
       return function () {
         if (loginRow && typeof loginRow.dispose === "function") loginRow.dispose();
         loginRow = null;
         if (railFooter && typeof railFooter.dispose === "function") railFooter.dispose();
         railFooter = null;
-        if (mobileRow && typeof mobileRow.dispose === "function") mobileRow.dispose();
-        mobileRow = null;
         if (nativeToggle && typeof nativeToggle.dispose === "function") nativeToggle.dispose();
         nativeToggle = null;
+        if (longPress && typeof longPress.dispose === "function") longPress.dispose();
+        longPress = null;
         releaseSwitch(release);
         shadow.dispose();
         removeStyles();
@@ -156,8 +155,8 @@ function applyTavernPageSwitch(ctx) {
     mountSwitch();
     loginRow = mountLoginRow();
     railFooter = mountRailFooter();
-    mobileRow = mountMobileRow();
     nativeToggle = mountNativeToggle();
+    longPress = mountLongPress();
   }
 }
 

@@ -171,7 +171,7 @@ test("left click asks the host layout service to toggle the sidebar and right cl
 });
 
 
-test("the client mounts the switch on the mobile drawer actions row", async () => {
+test("the client has no mobile bottom switch and long press switches style via the collapse button", async () => {
   const source = await readFile(path.join(root, "lib", "client.js"), "utf8");
   const captured = {};
   const win = makeWindow();
@@ -179,10 +179,10 @@ test("the client mounts the switch on the mobile drawer actions row", async () =
   const doc = makeDomDocument();
   const drawerActions = doc.createElement("div");
   drawerActions.setAttribute("data-mobile-nav", "drawer-actions");
-  const sessionLog = doc.createElement("button");
-  sessionLog.setAttribute("data-mobile-nav", "session-log");
-  drawerActions.appendChild(sessionLog);
   doc.body.appendChild(drawerActions);
+  const collapse = doc.createElement("button");
+  collapse.setAttribute("class", "dsh-tavern-side-collapse");
+  doc.body.appendChild(collapse);
   const context = vm.createContext({ window: win, document: doc, console });
   vm.runInContext(source, context);
   const exportsObj = captured.definition.factory((name) => (name === "react" ? makeReact() : {}));
@@ -200,18 +200,34 @@ test("the client mounts the switch on the mobile drawer actions row", async () =
   exportsObj.apply(ctx);
   const service = ctx.provided.service;
   service.setAvailable(true);
-  const button = drawerActions.querySelector('[data-dsh-tavern-page-switch-surface="mobile-row"]');
-  assert.ok(button);
-  assert.equal(drawerActions.children[drawerActions.children.length - 1], button);
-  assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-mobile-row-active"), true);
-  button.click();
-  assert.equal(service.getMode(), "native");
-  assert.equal(toggled, 0);
-  assert.equal(button.getAttribute("data-dsh-tavern-page-switch"), "native");
-  button.click();
-  assert.equal(service.getMode(), "tavern");
-  ctx.cleanup();
   assert.equal(drawerActions.querySelector('[data-dsh-tavern-page-switch-surface="mobile-row"]'), null);
+  function touchEvent(type, extra) {
+    return Object.assign({
+      type,
+      target: collapse,
+      pointerId: 1,
+      pointerType: "touch",
+      clientX: 10,
+      clientY: 10,
+      preventDefault() {},
+      stopPropagation() {}
+    }, extra);
+  }
+  win.dispatchEvent(touchEvent("pointerdown"));
+  assert.equal(service.getMode(), "tavern");
+  win.advanceTime(499);
+  assert.equal(service.getMode(), "tavern");
+  win.advanceTime(1);
+  assert.equal(service.getMode(), "native");
+  win.dispatchEvent(touchEvent("pointerup"));
+  let prevented = 0;
+  win.dispatchEvent(touchEvent("click", { preventDefault() { prevented += 1; } }));
+  assert.equal(prevented, 1);
+  assert.equal(toggled, 0);
+  ctx.cleanup();
+  assert.equal(doc.body.classList.contains("dsh-tavern-page-switch-mobile-row-active"), false);
+  assert.equal(win.listenerCount(), 0);
+  assert.equal(win.pendingTimerCount(), 0);
 });
 
 test("the client lets right click switch style on the host sidebar toggle", async () => {

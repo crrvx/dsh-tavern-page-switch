@@ -16,23 +16,85 @@ export function makeStorage(initial) {
 }
 
 export function makeWindow(initialStorage) {
-  const listeners = new Set();
+  const listeners = new Map();
   const resizeObservers = new Set();
+  const timers = new Map();
+  let nextTimerId = 1;
+  let now = 0;
   class FakeResizeObserver {
     constructor(callback) { this.callback = callback; this.target = null; }
     observe(target) { this.target = target; resizeObservers.add(this); }
     disconnect() { resizeObservers.delete(this); this.target = null; }
   }
-  return {
+  function listenersFor(type) {
+    const key = String(type);
+    let set = listeners.get(key);
+    if (!set) {
+      set = new Set();
+      listeners.set(key, set);
+    }
+    return set;
+  }
+  function emit(type, event) {
+    const set = listeners.get(String(type));
+    if (!set) return;
+    for (const listener of Array.from(set)) listener.call(win, event);
+  }
+  const win = {
     localStorage: makeStorage(initialStorage),
     ResizeObserver: FakeResizeObserver,
-    addEventListener(type, listener) { if (type === "storage") listeners.add(listener); },
-    removeEventListener(type, listener) { if (type === "storage") listeners.delete(listener); },
-    dispatchStorage(event) { for (const listener of Array.from(listeners)) listener(event); },
+    performance: { now() { return now; } },
+    addEventListener(type, listener) { listenersFor(type).add(listener); },
+    removeEventListener(type, listener) {
+      const set = listeners.get(String(type));
+      if (set) set.delete(listener);
+    },
+    dispatchEvent(event) {
+      if (!event || typeof event !== "object") event = { type: String(event) };
+      if (!event.type) event.type = "click";
+      emit(event.type, event);
+      return !event.defaultPrevented;
+    },
+    dispatchStorage(event) { emit("storage", event); },
+    setTimeout(callback, delay) {
+      const id = nextTimerId;
+      nextTimerId += 1;
+      timers.set(id, { at: now + Number(delay || 0), callback });
+      return id;
+    },
+    clearTimeout(id) { timers.delete(id); },
+    advanceTime(ms) {
+      const target = now + Math.max(0, Number(ms) || 0);
+      let guard = 0;
+      while (guard < 10000) {
+        let chosenId = null;
+        let chosen = null;
+        for (const [id, timer] of timers) {
+          if (timer.at > target) continue;
+          if (chosen === null || timer.at < chosen.at || (timer.at === chosen.at && id < chosenId)) {
+            chosen = timer;
+            chosenId = id;
+          }
+        }
+        if (chosen === null) break;
+        timers.delete(chosenId);
+        now = chosen.at;
+        chosen.callback();
+        guard += 1;
+      }
+      now = target;
+    },
+    pendingTimerCount() { return timers.size; },
     triggerResize() { for (const observer of Array.from(resizeObservers)) observer.callback([{ target: observer.target }]); },
     resizeObserverCount() { return resizeObservers.size; },
-    listenerCount() { return listeners.size; }
+    listenerCount(type) {
+      if (type !== undefined) return (listeners.get(String(type)) || new Set()).size;
+      let total = 0;
+      for (const set of listeners.values()) total += set.size;
+      return total;
+    }
   };
+  return win;
 }
 
 export function makeDocument() {
@@ -215,6 +277,14 @@ function makeDomElement(tagName, ownerDocument) {
       return found;
     },
     matches(selector) { return matchesSelector(this, selector); },
+    closest(selector) {
+      let current = this;
+      while (current) {
+        if (typeof current.matches === "function" && current.matches(selector)) return current;
+        current = current.parentNode;
+      }
+      return null;
+    },
     getBoundingClientRect() { return { width: this.clientWidth || 0, height: 0, left: 0, top: 0, right: 0, bottom: 0 }; }
   };
   Object.defineProperty(element, "className", {
@@ -323,20 +393,20 @@ export async function loadClientContext(options) {
   const doc = options.doc || makeDocument();
   const context = vm.createContext({ window: win, document: doc, console });
   vm.runInContext(await readSource("core.js"), context);
-  if (options.hint || options.button || options.loginRow || options.mobileRow || options.railFooter) {
+  if (options.hint || options.button || options.loginRow || options.railFooter) {
     vm.runInContext(await readSource("hint.js"), context);
   }
-  if (options.button || options.loginRow || options.mobileRow || options.nativeToggle || options.railFooter) {
+  if (options.button || options.loginRow || options.nativeToggle || options.railFooter) {
     vm.runInContext(await readSource("switch-button.js"), context);
   }
-  if (options.loginRow || options.mobileRow || options.railFooter) {
+  if (options.loginRow || options.railFooter) {
     vm.runInContext(await readSource("login-row.js"), context);
-  }
-  if (options.mobileRow) {
-    vm.runInContext(await readSource("mobile-row.js"), context);
   }
   if (options.nativeToggle) {
     vm.runInContext(await readSource("native-toggle.js"), context);
+  }
+  if (options.longPress) {
+    vm.runInContext(await readSource("long-press.js"), context);
   }
   if (options.railFooter) {
     vm.runInContext(await readSource("rail-button.js"), context);
